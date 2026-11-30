@@ -89,6 +89,18 @@ export default defineConfig({
 
 Deploy, then open `/login` or `/signup`.
 
+### Account link on public pages
+
+Better Auth settings → **Show account menu on site pages** (off by default) injects a small Sign in / Account control on content pages via EmDash `page:fragments`. To place the link in your own header instead:
+
+```astro
+{Astro.locals.user ? (
+  <a href="/account">My account</a>
+) : (
+  <a href="/auth/sign-in">Sign in</a>
+)}
+```
+
 > **Email verification is on by default**, so a working email provider is
 > required or new users can't finish signing up. See [Email](#email). Everything
 > beyond email/password is optional — turn features on from the settings page.
