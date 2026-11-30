@@ -14,6 +14,7 @@
  */
 import { viewPaths } from "@better-auth-ui/core";
 import { accountPropsForPage, ROLE_ADMIN, ROLE_STAFF } from "../account-props.ts";
+import { operatorAdminInEmdashAdmin } from "../providers.ts";
 import { requireUser } from "../route.ts";
 import { extraViews } from "../ui-plugin-views.ts";
 import AccountView from "../ui/AccountView.tsx";
@@ -36,10 +37,11 @@ const staffViews = [
 	...(flags.props.apiKeyEnabled ? ["api-keys"] : []),
 	...(flags.props.oidcProviderEnabled ? ["connected-apps", "oauth-clients"] : []),
 ];
+const hideOperatorOnAccount = await operatorAdminInEmdashAdmin();
 const allowedViews = [
 	...knownViews,
 	"activity",
-	...(role >= ROLE_ADMIN ? ["users"] : []),
+	...(role >= ROLE_ADMIN && !hideOperatorOnAccount ? ["users"] : []),
 	...(staff ? staffViews : []),
 	...(flags.props.orgEnabled ? ["organizations"] : []),
 	...(flags.props.billingEnabled ? ["billing"] : []),

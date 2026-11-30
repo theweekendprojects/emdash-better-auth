@@ -8,6 +8,7 @@ import { organizationRoleLabelsForRequest } from "./organization-ui.js";
 import {
 	accentColor,
 	adminEnabled,
+	operatorAdminInEmdashAdmin,
 	apiKeyEnabled,
 	auditLogEnabled,
 	billingEnabled,
@@ -24,6 +25,7 @@ import {
 	twoFactorEnabled,
 	usernameEnabled,
 } from "./providers.ts";
+import { operatorPathsFor } from "./operator-console.ts";
 
 /** EmDash ADMIN role level (numeric RBAC: SUBSCRIBER=10 … ADMIN=50). */
 export const ROLE_ADMIN = 50;
@@ -46,7 +48,7 @@ export async function accountPropsForPage(
 
 export async function accountProps(role: number | undefined, extras?: AccountPropsExtras) {
 	// Every flag is its own settings read; run them together instead of one after another.
-	const [siteSettings, accent, billing, social, twoFactor, username, org, teams, apiKey, passkey, oidc, audit, emailOtp, multiSession, admin, deleteAccount, contentAccess] =
+	const [siteSettings, accent, billing, social, twoFactor, username, org, teams, apiKey, passkey, oidc, audit, emailOtp, multiSession, admin, operatorConsole, deleteAccount, contentAccess] =
 		await Promise.all([
 			getSiteSettings().catch(() => null),
 			accentColor(),
@@ -63,6 +65,7 @@ export async function accountProps(role: number | undefined, extras?: AccountPro
 			emailOtpEnabled(),
 			multiSessionEnabled(),
 			adminEnabled(),
+			operatorAdminInEmdashAdmin(),
 			deleteAccountEnabled(),
 			contentAccessEnabled(),
 		]);
@@ -89,6 +92,8 @@ export async function accountProps(role: number | undefined, extras?: AccountPro
 			role: role ?? 0,
 			isEmdashAdmin: (role ?? 0) >= ROLE_ADMIN,
 			adminEnabled: admin,
+			operatorAdminInEmdashAdmin: operatorConsole,
+			operatorPaths: operatorPathsFor(operatorConsole),
 			deleteAccountEnabled: deleteAccount,
 			contentAccessEnabled: contentAccess,
 		},

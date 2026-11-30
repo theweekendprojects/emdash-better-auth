@@ -331,6 +331,26 @@ export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthPro
 				pattern: "/organization",
 				entrypoint: `${PACKAGE_NAME}/pages/organization/index`,
 			},
+			// Operator console under EmDash (only active when operatorAdminInEmdashAdmin
+			// is on; otherwise these routes 404). Same islands as public /admin and
+			// /audit-log, but scoped to /_emdash/better-auth/… for sites that want
+			// operator tooling off the public origin.
+			{
+				pattern: "/_emdash/better-auth/users/[...path]",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/users`,
+			},
+			{
+				pattern: "/_emdash/better-auth/users",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/users/index`,
+			},
+			{
+				pattern: "/_emdash/better-auth/audit-log/[...path]",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/audit-log`,
+			},
+			{
+				pattern: "/_emdash/better-auth/audit-log",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/audit-log/index`,
+			},
 		],
 		storage: mergeAuthProviderStorage(
 			BETTER_AUTH_STORAGE_CONFIG,

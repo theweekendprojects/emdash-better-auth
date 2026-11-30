@@ -1,0 +1,5 @@
+---
+import { OPERATOR_ADMIN_USERS_VIEW } from "../../../operator-console.ts";
+const qs = Astro.url.search;
+return Astro.redirect(`${OPERATOR_ADMIN_USERS_VIEW}${qs}`);
+---
