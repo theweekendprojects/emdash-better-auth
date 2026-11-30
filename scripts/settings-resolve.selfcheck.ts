@@ -54,6 +54,27 @@ import { flagValue, resolveSettings } from "../src/settings.js";
 	equal(r.teamsEnabled, true);
 }
 
+// 5b. Worker env bootstraps orgs when the admin toggle is unset.
+{
+	const r = resolveSettings({}, { orgEnabled: true });
+	equal(r.orgEnabled, true);
+}
+
+// 5c. Saved admin toggle still wins over Worker env.
+{
+	const r = resolveSettings({ orgEnabled: false }, { orgEnabled: true });
+	equal(r.orgEnabled, false);
+}
+
+// 5d. Teams env fallback requires orgs on (saved or env).
+{
+	const on = resolveSettings({}, { orgEnabled: true, teamsEnabled: true });
+	equal(on.orgEnabled, true);
+	equal(on.teamsEnabled, true);
+	const off = resolveSettings({}, { teamsEnabled: true });
+	equal(off.teamsEnabled, false);
+}
+
 // 6. The data-driven social provider list resolves the newer providers
 //    (facebook / twitter / cloudflare), not just google/github. A provider is
 //    included only when BOTH id + secret are present, keyed by its Better Auth

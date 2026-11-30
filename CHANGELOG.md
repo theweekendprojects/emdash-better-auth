@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Worker env org bootstrap** — `BETTER_AUTH_ORGANIZATIONS=true` and
+  `BETTER_AUTH_ORGANIZATION_TEAMS=true` enable the organization / teams plugins
+  when no admin setting is saved yet, using the same `resolveSettings` precedence
+  as other Worker env fallbacks (saved settings still win).
 ## [0.17.1] - 2026-11-23
 ### Added
 - **Premium switch on the admin user sheet.** Admins can set `premium` on a user from the Users admin

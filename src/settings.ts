@@ -540,6 +540,18 @@ export interface ResolvedAuthSettings {
 
 /** Raw env values the resolver may fall back to (all optional). */
 export interface AuthEnvFallback {
+	/**
+	 * When `true`, organizations register even if the admin toggle is unset (off).
+	 * Set via Worker var `BETTER_AUTH_ORGANIZATIONS=true`. Saved admin settings
+	 * still apply when present — see {@link resolveSettings}.
+	 */
+	orgEnabled?: boolean;
+	/**
+	 * When `true`, organization teams register when orgs are on (same env pattern
+	 * as {@link AuthEnvFallback.orgEnabled}). Worker var:
+	 * `BETTER_AUTH_ORGANIZATION_TEAMS=true`.
+	 */
+	teamsEnabled?: boolean;
 	secret?: string;
 	baseUrl?: string;
 	/**
@@ -600,6 +612,30 @@ function trimOrUndefined(value: unknown): string | undefined {
  * string shape the form persistence produces. Returns `fallback` for anything
  * that isn't a finite number >= 0 (empty, NaN, negative, non-numeric).
  */
+function settingIsPresent(saved: Record<string, unknown>, key: string): boolean {
+	const value = saved[key];
+	if (value === undefined || value === null) return false;
+	if (typeof value === "string" && value.trim() === "") return false;
+	return true;
+}
+
+/**
+ * Feature toggle: saved admin value → env fallback (when unset) → default.
+ * Env can only apply when the operator has not saved that field yet.
+ */
+function resolveFeatureToggle(
+	saved: Record<string, unknown>,
+	key: string,
+	envEnabled: boolean | undefined,
+	defaultValue: boolean,
+): boolean {
+	if (settingIsPresent(saved, key)) {
+		return coerceBool(saved[key], defaultValue);
+	}
+	if (envEnabled === true) return true;
+	return defaultValue;
+}
+
 function coerceNonNegativeInt(value: unknown, fallback: number): number {
 	// Absent / empty must mean "unset" → fall back to the default, NOT 0.
 	// (Number("") is 0, which would wrongly read an unset field as "keep
@@ -658,14 +694,22 @@ export function resolveSettings(
 		saved[SETTINGS_KEYS.adminEnabled],
 		SETTINGS_DEFAULTS.adminEnabled,
 	);
-	const orgEnabled = coerceBool(
-		saved[SETTINGS_KEYS.orgEnabled],
+	const orgEnabled = resolveFeatureToggle(
+		saved,
+		SETTINGS_KEYS.orgEnabled,
+		env.orgEnabled,
 		SETTINGS_DEFAULTS.orgEnabled,
 	);
 	// Teams only matter when organizations are on; force false otherwise so a
 	// stale saved toggle can't register team collections without the org plugin.
 	const teamsEnabled =
-		orgEnabled && coerceBool(saved[SETTINGS_KEYS.teamsEnabled], SETTINGS_DEFAULTS.teamsEnabled);
+		orgEnabled &&
+		resolveFeatureToggle(
+			saved,
+			SETTINGS_KEYS.teamsEnabled,
+			env.teamsEnabled,
+			SETTINGS_DEFAULTS.teamsEnabled,
+		);
 	const oidcProviderEnabled = coerceBool(
 		saved[SETTINGS_KEYS.oidcProviderEnabled],
 		SETTINGS_DEFAULTS.oidcProviderEnabled,
