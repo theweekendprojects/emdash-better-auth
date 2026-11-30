@@ -28,7 +28,20 @@
 
 import type { AuthProviderDescriptor, PluginDescriptor, PluginStorageConfig } from "emdash";
 
+import {
+	mergeAuthProviderStorage,
+	setBetterAuthServerExtension,
+	type BetterAuthServerExtension,
+	type BetterAuthServerExtensionFactory,
+} from "./server-extension.js";
 import { SETTINGS_ADMIN_PAGE_PATH, SETTINGS_PLUGIN_ID } from "./settings.js";
+
+export type BetterAuthProviderOptions = {
+	/** Static server plugins, storage collections, and adapter model routes (#22). */
+	serverExtension?: BetterAuthServerExtension;
+	/** Per-request server extension (merged over {@link serverExtension}). */
+	serverExtensionFactory?: BetterAuthServerExtensionFactory;
+};
 
 export { createBetterAuth, type BetterAuthOptions, ROLE_SUBSCRIBER } from "./auth.js";
 export { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
@@ -40,6 +53,13 @@ export {
 	type ResolvedAuthSettings,
 } from "./settings.js";
 export type { TwoFactorMethod } from "./auth.js";
+export type {
+	BetterAuthModelRoute,
+	BetterAuthServerExtension,
+	BetterAuthServerExtensionContext,
+	BetterAuthServerExtensionFactory,
+} from "./server-extension.js";
+export { setUserPremium } from "./premium-flag.js";
 
 /** Provider id — also the storage namespace (`auth:better-auth`). */
 export const PROVIDER_ID = "better-auth";
@@ -216,7 +236,11 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
  *   - declares the plugin storage collections it uses;
  *   - contributes a login button to the admin login page via `adminEntry`.
  */
-export function betterAuthProvider(): AuthProviderDescriptor {
+export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthProviderDescriptor {
+	setBetterAuthServerExtension({
+		static: options?.serverExtension,
+		factory: options?.serverExtensionFactory,
+	});
 	return {
 		id: PROVIDER_ID,
 		label: "Better Auth",
@@ -299,7 +323,10 @@ export function betterAuthProvider(): AuthProviderDescriptor {
 				entrypoint: `${PACKAGE_NAME}/pages/organization/index`,
 			},
 		],
-		storage: BETTER_AUTH_STORAGE_CONFIG,
+		storage: mergeAuthProviderStorage(
+			BETTER_AUTH_STORAGE_CONFIG,
+			options?.serverExtension?.storageCollections,
+		),
 	};
 }
 

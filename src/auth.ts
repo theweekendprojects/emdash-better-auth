@@ -28,7 +28,8 @@ import { auditLog } from "better-auth-audit-logs";
 import { createAuditLogStorage } from "./audit-log-storage.js";
 import Stripe from "stripe";
 import type { Kysely } from "kysely";
-import { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
+import { emdashAdapter, setAdapterModelRoutes, type BetterAuthStorage } from "./emdash-adapter.js";
+import type { AdapterModelRoute } from "./emdash-adapter.js";
 import {
 	PLAN_DEFINITIONS,
 	toStripePlans,
@@ -179,6 +180,10 @@ export interface BetterAuthOptions {
 	 * and the active-team session field.
 	 */
 	teamsEnabled?: boolean;
+	/** Extra Better Auth server plugins registered via `betterAuthProvider({ serverExtension })`. */
+	serverExtensionPlugins?: readonly unknown[];
+	/** Extra model→storage routes for those plugins (see server-extension.ts). */
+	serverExtensionModelRoutes?: readonly AdapterModelRoute[];
 	/**
 	 * Whether the OIDC / OAuth 2.1 provider is enabled. Default false. When
 	 * true, the `jwt()` and `oauthProvider()` plugins are registered, turning
@@ -452,6 +457,7 @@ export function createBetterAuth(
 	storage: BetterAuthStorage,
 	options: BetterAuthOptions,
 ) {
+	setAdapterModelRoutes([...(options.serverExtensionModelRoutes ?? [])]);
 	const emailPipeline = options.email || null;
 
 	// Verification behavior — admin-configurable, defaulting to the mandatory
@@ -1070,6 +1076,7 @@ export function createBetterAuth(
 			// (always shipped); operators can turn it off. The captcha endpoints
 			// list above includes /sign-in/username only matters while this is on.
 			...((options.usernameEnabled ?? true) ? [username()] : []),
+			...(options.serverExtensionPlugins ?? []),
 		],
 		advanced: {
 			// Cloudflare sends the client address in cf-connecting-ip; the default (x-forwarded-for)

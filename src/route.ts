@@ -27,6 +27,7 @@ import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
 import { createBetterAuth } from "./auth.js";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
+import { resolveServerExtension } from "./server-extension.js";
 import {
 	SETTINGS_PLUGIN_ID,
 	SOCIAL_PROVIDERS,
@@ -270,6 +271,13 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 	const baseURL = settings.baseUrl ?? envConfig.baseURL;
 	const trustedOrigins = Array.from(new Set([baseURL, requestOrigin]));
 
+	const serverExtension = await resolveServerExtension({
+		storage,
+		db: runtime.db,
+		email: runtime.email || null,
+		baseURL,
+	});
+
 	const authOptions = {
 		baseURL,
 		// Fall back to the env default if somehow unset (keeps auth working
@@ -330,6 +338,12 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		// — it depends only on EmDash's runtime.email, never on a specific
 		// email provider like emdash-smtp or Resend.
 		email: runtime.email || null,
+		serverExtensionPlugins: serverExtension.plugins,
+		serverExtensionModelRoutes: serverExtension.modelRoutes?.map((route) => ({
+			model: route.model,
+			collection: String(route.collection),
+			indexes: route.indexes,
+		})),
 	};
 
 	const auth = createBetterAuth(runtime.db, storage, authOptions);
