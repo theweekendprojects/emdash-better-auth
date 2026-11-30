@@ -13,7 +13,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `runtime.email` when organizations are enabled ([#45](https://github.com/theweekendprojects/emdash-better-auth/issues/45),
   [#46](https://github.com/theweekendprojects/emdash-better-auth/issues/46)).
 - **Account menu fragment** — Better Auth settings toggle (default off) registers a `page:fragments` control on public pages with a client-side `/api/auth/get-session` check ([#9](https://github.com/theweekendprojects/emdash-better-auth/issues/9)).
-- **Server-side Better Auth extension** — `betterAuthProvider({ serverExtension })` for custom API routes and adapter hooks ([#22](https://github.com/theweekendprojects/emdash-better-auth/issues/22)).
+- **Server extension API** — `betterAuthProvider({ serverExtension, serverExtensionFactory })` for extra Better Auth plugins, plugin-storage collections, and adapter model routes; exports `setUserPremium()` for non-Stripe billing ([#22](https://github.com/theweekendprojects/emdash-better-auth/issues/22)).
 - **Operator UI only in EmDash admin** — `operatorAdminInEmdashAdmin` setting; public `/admin` and `/audit-log` 404 when on ([#50](https://github.com/theweekendprojects/emdash-better-auth/issues/50)).
 
 ## [0.17.1] - 2026-11-23

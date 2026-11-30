@@ -205,6 +205,19 @@ function isUserModel(model: string): boolean {
 	return model === USER_MODEL;
 }
 
+export type AdapterModelRoute = {
+	model: string;
+	collection: string;
+	indexes?: readonly string[];
+};
+
+let runtimeModelRoutes: AdapterModelRoute[] = [];
+
+/** Merged from {@link resolveServerExtension} before each `createBetterAuth` call. */
+export function setAdapterModelRoutes(routes: AdapterModelRoute[]): void {
+	runtimeModelRoutes = routes;
+}
+
 function storageFor(
 	storage: BetterAuthStorage,
 	model: string,
@@ -256,8 +269,16 @@ function storageFor(
 		// jwt plugin signing keys (OIDC provider).
 		case "jwks":
 			return storage.jwks;
-		default:
+		default: {
+			const route = runtimeModelRoutes.find((r) => r.model === model);
+			if (route) {
+				const collection = (storage as Record<string, StorageCollection<Record<string, unknown>>>)[
+					route.collection
+				];
+				if (collection) return collection;
+			}
 			throw new Error(`[better-auth] No storage collection for model "${model}"`);
+		}
 	}
 }
 
@@ -304,6 +325,8 @@ const COLLECTION_INDEXES: Record<string, ReadonlySet<string>> = {
 
 /** Indexed field set for a storage model (empty = scan everything in JS). */
 function indexedFor(model: string): ReadonlySet<string> {
+	const ext = runtimeModelRoutes.find((r) => r.model === model);
+	if (ext?.indexes?.length) return new Set(["id", ...ext.indexes]);
 	return COLLECTION_INDEXES[model] ?? EMPTY_INDEX_SET;
 }
 
