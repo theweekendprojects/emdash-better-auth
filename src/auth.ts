@@ -86,6 +86,42 @@ export type SocialProviderId =
  */
 export type TwoFactorMethod = "totp";
 
+type OrganizationPluginOptions = NonNullable<Parameters<typeof organization>[0]>;
+
+function buildOrganizationPluginOptions(
+	options: BetterAuthOptions,
+	emailPipeline: EmailPipeline | null,
+): OrganizationPluginOptions {
+	const merged: Record<string, unknown> = {
+		...(options.teamsEnabled ? { teams: { enabled: true } } : {}),
+		...(options.organizationPluginConfig ?? {}),
+	};
+	if (emailPipeline) {
+		merged.requireEmailVerificationOnInvitation = true;
+		merged.sendInvitationEmail = async ({
+			id,
+			email,
+			organization: tenant,
+		}: {
+			id: string;
+			email: string;
+			organization: { name: string };
+		}) => {
+			const link = new URL("/auth/accept-invitation", options.baseURL);
+			link.searchParams.set("invitationId", id);
+			await emailPipeline.send(
+				{
+					to: email,
+					subject: "Organization invitation",
+					text: `You have been invited to join ${tenant.name}. Open ${link} to accept using your verified account.`,
+				},
+				"system",
+			);
+		};
+	}
+	return merged as OrganizationPluginOptions;
+}
+
 export interface BetterAuthOptions {
 	/**
 	 * Public origin of the site, e.g. "https://example.workers.dev".
@@ -179,6 +215,12 @@ export interface BetterAuthOptions {
 	 * and the active-team session field.
 	 */
 	teamsEnabled?: boolean;
+	/**
+	 * Extra options merged into Better Auth's `organization()` plugin when
+	 * `orgEnabled` (custom roles, hooks, team defaults). Usually supplied by
+	 * {@link OrganizationProfileFactory} registered on `betterAuthProvider()`.
+	 */
+	organizationPluginConfig?: Record<string, unknown>;
 	/**
 	 * Whether the OIDC / OAuth 2.1 provider is enabled. Default false. When
 	 * true, the `jwt()` and `oauthProvider()` plugins are registered, turning
@@ -893,7 +935,7 @@ export function createBetterAuth(
 			// the client plugin's teams flag. All models persist to plugin
 			// storage via the adapter (no migration).
 			...(options.orgEnabled
-				? [organization(options.teamsEnabled ? { teams: { enabled: true } } : {})]
+				? [organization(buildOrganizationPluginOptions(options, emailPipeline))]
 				: []),
 			// OIDC / OAuth 2.1 provider. Registers `jwt()` (JWKS + verifiable JWT
 			// access tokens; also exposes /api/auth/jwks) and `oauthProvider()`,

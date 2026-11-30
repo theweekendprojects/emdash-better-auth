@@ -13,7 +13,7 @@
  * site's themed content pages are untouched.
  */
 import { viewPaths } from "@better-auth-ui/core";
-import { accountProps, ROLE_ADMIN, ROLE_STAFF } from "../account-props.ts";
+import { accountPropsForPage, ROLE_ADMIN, ROLE_STAFF } from "../account-props.ts";
 import { requireUser } from "../route.ts";
 import { extraViews } from "../ui-plugin-views.ts";
 import AccountView from "../ui/AccountView.tsx";
@@ -23,7 +23,7 @@ const { path } = Astro.params;
 const view = path && path !== "" ? path : "home";
 const gate = await requireUser(Astro);
 if (gate) return gate;
-const flags = await accountProps(Astro.locals.user.role);
+const flags = await accountPropsForPage(Astro.request, Astro.site, Astro.locals.user.role);
 const accent = flags.accent;
 const knownViews = Object.values(viewPaths.settings) as string[];
 const role = Astro.locals.user.role ?? 0;
