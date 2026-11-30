@@ -3,7 +3,7 @@
  * Plugin-shipped organization page (settings, people, teams of the active organization) at /organization.
  * Rendered by the same island as /account/* so the sidebar and plugins are identical on every page.
  */
-import { accountProps, ROLE_ADMIN } from "../../account-props.ts";
+import { accountPropsForPage, ROLE_ADMIN } from "../../account-props.ts";
 import { adminEnabled, auditLogEnabled, orgEnabled, teamsEnabled } from "../../providers.ts";
 import { requireUser } from "../../route.ts";
 import AccountView from "../../ui/AccountView.tsx";
@@ -20,7 +20,7 @@ const gate = await requireUser(Astro);
 if (gate) return gate;
 const user = Astro.locals.user!;
 
-const { accent, props } = await accountProps(user.role);
+const { accent, props } = await accountPropsForPage(Astro.request, Astro.site, user.role);
 import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 ---
 <!doctype html>

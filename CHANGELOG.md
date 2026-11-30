@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`betterAuthProvider({ organizationProfile })`** — register a per-site factory that returns extra
+  `organization()` plugin options and optional UI role labels, without patching the package. Product
+  hooks and custom roles live in the factory; the plugin wires invitation email through EmDash's
+  `runtime.email` when organizations are enabled ([#45](https://github.com/theweekendprojects/emdash-better-auth/issues/45),
+  [#46](https://github.com/theweekendprojects/emdash-better-auth/issues/46)).
+
 ## [0.17.1] - 2026-11-23
 ### Added
 - **Premium switch on the admin user sheet.** Admins can set `premium` on a user from the Users admin
