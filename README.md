@@ -149,6 +149,8 @@ available to the deployed Worker):
 | `<PROVIDER>_CLIENT_ID` / `_SECRET` | Per social provider | e.g. `GOOGLE_CLIENT_ID`. Provider turns on when both are set. |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Billing only | Plus `STRIPE_PRICE_<PLAN>_MONTH` / `_YEAR` per plan. |
 | `GENERIC_OAUTH_CONFIG` | Extra OIDC only | JSON array of extra OAuth/OIDC providers. |
+| `BETTER_AUTH_ORGANIZATIONS` | Org bootstrap | Set to `true` to register organizations before admin settings are saved. |
+| `BETTER_AUTH_ORGANIZATION_TEAMS` | Teams bootstrap | Set to `true` to register org teams when organizations are on. |
 
 Everything except `BETTER_AUTH_SECRET` can also be set from the admin settings
 page, and a saved setting wins over its env var.

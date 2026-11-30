@@ -21,6 +21,7 @@ import {
 	resolveSettings,
 	type AuthEnvFallback,
 } from "./settings.js";
+import { organizationEnvFallback } from "./worker-env-org.js";
 import { PLAN_DEFINITIONS } from "./billing-plans.js";
 
 /**
@@ -227,7 +228,7 @@ export async function orgEnabled(): Promise<boolean> {
 	} catch {
 		// Settings unavailable — default off.
 	}
-	return resolveSettings(saved, {}).orgEnabled;
+	return resolveSettings(saved, organizationEnvFallback()).orgEnabled;
 }
 
 /**
@@ -242,7 +243,7 @@ export async function teamsEnabled(): Promise<boolean> {
 	} catch {
 		// Settings unavailable — default off.
 	}
-	return resolveSettings(saved, {}).teamsEnabled;
+	return resolveSettings(saved, organizationEnvFallback()).teamsEnabled;
 }
 
 /**

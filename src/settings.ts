@@ -554,6 +554,18 @@ export interface ResolvedAuthSettings {
 
 /** Raw env values the resolver may fall back to (all optional). */
 export interface AuthEnvFallback {
+	/**
+	 * When `true`, organizations register even if the admin toggle is unset (off).
+	 * Set via Worker var `BETTER_AUTH_ORGANIZATIONS=true`. Saved admin settings
+	 * still apply when present — see {@link resolveSettings}.
+	 */
+	orgEnabled?: boolean;
+	/**
+	 * When `true`, organization teams register when orgs are on (same env pattern
+	 * as {@link AuthEnvFallback.orgEnabled}). Worker var:
+	 * `BETTER_AUTH_ORGANIZATION_TEAMS=true`.
+	 */
+	teamsEnabled?: boolean;
 	secret?: string;
 	baseUrl?: string;
 	/**
@@ -672,14 +684,15 @@ export function resolveSettings(
 		saved[SETTINGS_KEYS.adminEnabled],
 		SETTINGS_DEFAULTS.adminEnabled,
 	);
-	const orgEnabled = coerceBool(
-		saved[SETTINGS_KEYS.orgEnabled],
-		SETTINGS_DEFAULTS.orgEnabled,
-	);
+	const orgEnabled =
+		env.orgEnabled === true ||
+		coerceBool(saved[SETTINGS_KEYS.orgEnabled], SETTINGS_DEFAULTS.orgEnabled);
 	// Teams only matter when organizations are on; force false otherwise so a
 	// stale saved toggle can't register team collections without the org plugin.
 	const teamsEnabled =
-		orgEnabled && coerceBool(saved[SETTINGS_KEYS.teamsEnabled], SETTINGS_DEFAULTS.teamsEnabled);
+		orgEnabled &&
+		(env.teamsEnabled === true ||
+			coerceBool(saved[SETTINGS_KEYS.teamsEnabled], SETTINGS_DEFAULTS.teamsEnabled));
 	const oidcProviderEnabled = coerceBool(
 		saved[SETTINGS_KEYS.oidcProviderEnabled],
 		SETTINGS_DEFAULTS.oidcProviderEnabled,

@@ -29,6 +29,7 @@ import { createBetterAuth } from "./auth.js";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
 import { getOrganizationProfileFactory } from "./organization-profile.js";
 import { resolveServerExtension } from "./server-extension.js";
+import { organizationEnvFallback } from "./worker-env-org.js";
 import {
 	SETTINGS_PLUGIN_ID,
 	SOCIAL_PROVIDERS,
@@ -255,6 +256,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		);
 	}
 	const settings = resolveSettings(saved, {
+		...organizationEnvFallback(),
 		secret: envConfig.secret,
 		baseUrl: envConfig.baseURL,
 		social: envConfig.social,

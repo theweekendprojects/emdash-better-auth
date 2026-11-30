@@ -19,6 +19,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   account dashboard hides Administration, and staff use
   `/_emdash/better-auth/users` and `/_emdash/better-auth/audit-log` instead (same
   gates: signed in, EmDash role ≥ 50, feature flags). Closes #50.
+- **Worker env org bootstrap** — `BETTER_AUTH_ORGANIZATIONS=true` and
+  `BETTER_AUTH_ORGANIZATION_TEAMS=true` turn on the organization / teams plugins
+  when admin settings are not saved yet (same pattern as other env fallbacks).
 
 ## [0.17.1] - 2026-11-23
 ### Added
