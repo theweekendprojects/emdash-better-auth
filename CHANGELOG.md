@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Operator UI only in EmDash admin** (`operatorAdminInEmdashAdmin` setting, off by
+  default). When enabled, public `/admin` and `/audit-log` return 404, the public
+  account dashboard hides Administration, and staff use
+  `/_emdash/better-auth/users` and `/_emdash/better-auth/audit-log` instead (same
+  gates: signed in, EmDash role ≥ 50, feature flags). Closes #50.
+
 ## [0.17.1] - 2026-11-23
 ### Added
 - **Premium switch on the admin user sheet.** Admins can set `premium` on a user from the Users admin

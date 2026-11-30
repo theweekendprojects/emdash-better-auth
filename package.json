@@ -127,6 +127,22 @@
       "import": "./src/pages/organization/index.astro",
       "default": "./src/pages/organization/index.astro"
     },
+    "./pages/operator-console/users": {
+      "import": "./src/pages/operator-console/users/[...path].astro",
+      "default": "./src/pages/operator-console/users/[...path].astro"
+    },
+    "./pages/operator-console/users/index": {
+      "import": "./src/pages/operator-console/users/index.astro",
+      "default": "./src/pages/operator-console/users/index.astro"
+    },
+    "./pages/operator-console/audit-log": {
+      "import": "./src/pages/operator-console/audit-log/[...path].astro",
+      "default": "./src/pages/operator-console/audit-log/[...path].astro"
+    },
+    "./pages/operator-console/audit-log/index": {
+      "import": "./src/pages/operator-console/audit-log/index.astro",
+      "default": "./src/pages/operator-console/audit-log/index.astro"
+    },
     "./ui-plugins": {
       "import": "./src/ui-plugins.ts",
       "default": "./src/ui-plugins.ts"

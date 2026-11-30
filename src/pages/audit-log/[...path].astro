@@ -4,12 +4,12 @@
  * Rendered by the same island as /account/* so the sidebar and plugins are identical on every page.
  */
 import { accountProps, ROLE_ADMIN } from "../../account-props.ts";
-import { adminEnabled, auditLogEnabled, orgEnabled, teamsEnabled } from "../../providers.ts";
+import { auditLogEnabled, operatorAdminInEmdashAdmin } from "../../providers.ts";
 import { requireUser } from "../../route.ts";
 import AccountView from "../../ui/AccountView.tsx";
 const { path } = Astro.params;
 const view = path && path !== "" ? path : "log";
-if (!(await auditLogEnabled())) {
+if (!(await auditLogEnabled()) || (await operatorAdminInEmdashAdmin())) {
 	return new Response("Not found", { status: 404 });
 }
 if (view !== "log") {
