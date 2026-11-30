@@ -43,6 +43,7 @@ import { DashboardLayout } from "./dashboard/layout.js";
 import type { NavGroup, NavItem } from "./dashboard/sidebar.js";
 import { Accounts } from "./dashboard/users.js";
 import { TableRaceBoundary } from "./race-boundary.js";
+import { type OperatorPaths, publicOperatorPaths } from "../operator-console.js";
 
 export type Section = "account" | "admin" | "audit" | "organization";
 
@@ -118,6 +119,8 @@ export function DashboardShell({
 	orgEnabled = false,
 	auditLogEnabled = false,
 	adminEnabled = false,
+	operatorAdminInEmdashAdmin = false,
+	operatorPaths = publicOperatorPaths(),
 	isAdmin = false,
 	role = 0,
 	feedbackUrl,
@@ -132,6 +135,8 @@ export function DashboardShell({
 	orgEnabled?: boolean;
 	auditLogEnabled?: boolean;
 	adminEnabled?: boolean;
+	operatorAdminInEmdashAdmin?: boolean;
+	operatorPaths?: OperatorPaths;
 	isAdmin?: boolean;
 	/** EmDash role level; 20 and above is staff (writes content). */
 	role?: number;
@@ -175,13 +180,15 @@ export function DashboardShell({
 		...(staff && hasCards("oauthProvider") ? [item("connected-apps", "Connected apps")] : []),
 		...tabs.filter(({ t, p }: { t: { view: string }; p: Plugin }) => ACCOUNT_TABS.has(t.view) && (staff || p.id !== "oauthProvider")).map(tabItem),
 	];
-	const administration: NavItem[] = isAdmin
-		? [
-				item("users", "Users"),
-				...fixed(adminEnabled, "User management", "/admin", <DevIcon />, "admin"),
-				...fixed(auditLogEnabled, "Audit log", "/audit-log", <ChangeLogIcon />, "audit"),
-			]
-		: [];
+	const hideAdministrationOnAccount = operatorAdminInEmdashAdmin && section === "account";
+	const administration: NavItem[] =
+		isAdmin && !hideAdministrationOnAccount
+			? [
+					...(hideAdministrationOnAccount ? [] : [item("users", "Users")]),
+					...fixed(adminEnabled, "User management", operatorPaths.adminRoot, <DevIcon />, "admin"),
+					...fixed(auditLogEnabled, "Audit log", operatorPaths.auditRoot, <ChangeLogIcon />, "audit"),
+				]
+			: [];
 	const groups: NavGroup[] = [
 		...(staff ? [{ items: [item("home", "Home")] }] : []),
 		...(workspace.length ? [{ title: "Workspace", items: workspace }] : []),
