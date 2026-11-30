@@ -27,6 +27,7 @@ import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
 import { createBetterAuth } from "./auth.js";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
+import { getOrganizationProfileFactory } from "./organization-profile.js";
 import {
 	SETTINGS_PLUGIN_ID,
 	SOCIAL_PROVIDERS,
@@ -120,7 +121,7 @@ function normalizeOrigin(value: string | undefined): string | undefined {
  * of that origin degrades gracefully. Client-side calls remain origin-relative
  * (see client.ts) and need none of this.
  */
-function resolveBaseURL(request: Request, siteFromConfig: URL | undefined): string {
+export function resolveAuthBaseURL(request: Request, siteFromConfig: URL | undefined): string {
 	const workerEnv = env as Record<string, string | undefined>;
 	const requestOrigin = new URL(request.url).origin;
 
@@ -153,7 +154,7 @@ function readEnvConfig(request: Request, siteFromConfig: URL | undefined) {
 
 	// Canonical origin used for ALL generated links (verification/reset emails,
 	// OAuth callbacks, post-auth redirects), independent of the request host.
-	const baseURL = resolveBaseURL(request, siteFromConfig);
+	const baseURL = resolveAuthBaseURL(request, siteFromConfig);
 
 	// Trust both the canonical origin and the origin the request came in on, so
 	// requests made via the *.workers.dev URL (or localhost) aren't rejected as
@@ -270,6 +271,20 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 	const baseURL = settings.baseUrl ?? envConfig.baseURL;
 	const trustedOrigins = Array.from(new Set([baseURL, requestOrigin]));
 
+	const profileFactory = getOrganizationProfileFactory();
+	let organizationPluginConfig: Record<string, unknown> | undefined;
+	if (profileFactory) {
+		const profile = await profileFactory({
+			storage,
+			db: runtime.db,
+			email: runtime.email || null,
+			baseURL,
+		});
+		if (profile) {
+			organizationPluginConfig = profile.organizationConfig;
+		}
+	}
+
 	const authOptions = {
 		baseURL,
 		// Fall back to the env default if somehow unset (keeps auth working
@@ -292,6 +307,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		adminEnabled: settings.adminEnabled,
 		orgEnabled: settings.orgEnabled,
 		teamsEnabled: settings.teamsEnabled,
+		organizationPluginConfig,
 		// OIDC / OAuth 2.1 identity provider.
 		oidcProviderEnabled: settings.oidcProviderEnabled,
 		// Passwordless + session + security + extra-provider feature flags,
