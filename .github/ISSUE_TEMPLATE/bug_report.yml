@@ -1,0 +1,101 @@
+name: Bug report
+description: Report a reproducible problem with emdash-better-auth.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues and discussions first. Never include passwords, API keys,
+        session tokens, private user data, or production secrets. For suspected security
+        vulnerabilities, use the private reporting guidance in SECURITY.md instead of
+        filing a public issue.
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen, and what happened instead?
+      description: Include the relevant feature or route and the observed result.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Share the smallest sequence that reproduces the problem.
+      placeholder: |
+        1. Configure ...
+        2. Visit or call ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Sign-in or sign-up
+        - Email verification or password reset
+        - Social sign-in or OAuth
+        - Account dashboard
+        - Admin settings or user management
+        - Organizations or teams
+        - Content access or sign-in wall
+        - Adapter or storage
+        - Package install or build
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: emdash-better-auth version
+      placeholder: "0.17.0, or the commit on main"
+    validations:
+      required: true
+
+  - type: input
+    id: emdash-version
+    attributes:
+      label: EmDash version
+      placeholder: "For example, 1.6.0"
+    validations:
+      required: true
+
+  - type: input
+    id: better-auth-version
+    attributes:
+      label: Better Auth / Better Auth UI versions
+      description: Include the versions from your lockfile if known.
+      placeholder: "For example: better-auth 1.7.x; @better-auth-ui/core 1.7.x"
+
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Where does this happen?
+      options:
+        - Local development
+        - Cloudflare Workers (D1 / R2)
+        - Other runtime
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant error or logs
+      description: Include only the relevant output. Remove secrets, tokens, email addresses, and personal data.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I removed credentials, session tokens, and personal or production data.
+          required: true

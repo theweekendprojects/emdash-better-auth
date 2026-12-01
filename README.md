@@ -445,6 +445,15 @@ cannot inject a page into this dashboard at runtime, and an EmDash plugin page d
   field), sign-in wall off, delete account off, 25 sessions kept per user.
 - Optional: add `betterAuthAccess()` to `integrations` to use content access; see above.
 
+## Contributing
+
+Small fixes and documentation improvements are welcome. Please open an issue before
+starting a substantial feature or a change to the public API. See the
+[contributor guide](https://github.com/theweekendprojects/emdash-better-auth/blob/main/CONTRIBUTING.md)
+for setup, checks, and integration-testing notes. For security reports, follow
+[SECURITY.md](https://github.com/theweekendprojects/emdash-better-auth/blob/main/SECURITY.md)
+rather than opening a public issue.
+
 ## License
 
 MIT

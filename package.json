@@ -38,7 +38,8 @@
     "prepack": "pnpm run build:css",
     "selfcheck": "bash scripts/selfcheck.sh",
     "selfcheck:native": "pnpm run build:css && node --no-warnings scripts/access.selfcheck.ts && node --no-warnings scripts/chart.selfcheck.ts && node --no-warnings scripts/device.selfcheck.ts && node --no-warnings scripts/session-cap.selfcheck.ts && node --no-warnings scripts/ui-patches.selfcheck.ts && node --no-warnings scripts/auth-css.selfcheck.ts",
-    "selfcheck:all": "npm run selfcheck && npm run selfcheck:native"
+    "test": "pnpm run selfcheck && pnpm run selfcheck:native",
+    "selfcheck:all": "pnpm test"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",

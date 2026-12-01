@@ -1,0 +1,80 @@
+name: Feature request
+description: Propose a change or addition to emdash-better-auth.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues and discussions first. For a substantial feature
+        or public API change, open an issue to align on scope and compatibility before
+        writing a large implementation.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Describe the user or site-owner need, not only the implementation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected flow, configuration, and defaults.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Sign-in or sign-up
+        - Email verification or password reset
+        - Social sign-in or OAuth
+        - Account dashboard
+        - Admin settings or user management
+        - Organizations or teams
+        - Content access or sign-in wall
+        - Adapter or storage
+        - Package exports or integration
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Compatibility impact
+      options:
+        - No known compatibility impact
+        - May change the public API
+        - May be a breaking change
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: security
+    attributes:
+      label: Security, privacy, or account-data considerations
+      description: >-
+        Explain any impact on authentication, authorization, sessions, secrets, or
+        user data. Do not include vulnerability details here; use private reporting.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: What have you considered, or how do you handle this today?
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I checked whether this changes supported EmDash or Better Auth compatibility.
