@@ -15,8 +15,9 @@ bash scripts/test-consumer-site.sh
 ```
 
 The check generates local Wrangler binding types, runs `astro check` on the host
-fixture, and builds the Worker with `astro build`, which compiles the injected
-plugin routes. It does not deploy, connect to Cloudflare, run a database
-migration, or need auth credentials. The fixture targets EmDash 1.6.0; it is a
-current-host integration check, not a compatibility matrix for every version
-allowed by the package peer range or a standalone type-check of every source file.
+fixture and its TypeScript usage of the public plugin integrations, then builds
+the Worker with `astro build`, which compiles the injected plugin routes. It does
+not deploy, connect to Cloudflare, run a database migration, or need auth
+credentials. The fixture targets EmDash 1.6.0; it is a current-host integration
+check, not a compatibility matrix for every version allowed by the package peer
+range or a standalone type-check of every source file.
