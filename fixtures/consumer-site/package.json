@@ -14,9 +14,9 @@
     "@astrojs/cloudflare": "^14.3.1",
     "@astrojs/react": "^7.0.0",
     "@better-auth-ui/core": "~1.7.34",
-    "@emdash-cms/cloudflare": "1.6.0",
+    "@emdash-cms/cloudflare": "1.7.1",
     "astro": "^7.3.2",
-    "emdash": "1.6.0",
+    "emdash": "1.7.1",
     "emdash-better-auth": "file:../..",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
