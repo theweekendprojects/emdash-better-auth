@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.emdash/migrations.json
+.wrangler/
+worker-configuration.d.ts
+.env
+.dev.vars
