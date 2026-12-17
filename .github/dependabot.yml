@@ -10,6 +10,23 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
+    directory: "/fixtures/consumer-site"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns:
+          - "astro"
+          - "@astrojs/*"
+      emdash:
+        patterns:
+          - "emdash"
+          - "@emdash-cms/*"
+
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
