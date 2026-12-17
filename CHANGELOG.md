@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- Explain Better Auth user-management permission denials to EmDash administrators and document how an authorized administrator can grant access, without changing existing roles.
+
 ## [0.17.1] - 2026-11-23
 ### Added
 - **Premium switch on the admin user sheet.** Admins can set `premium` on a user from the Users admin
