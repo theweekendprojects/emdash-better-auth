@@ -8,19 +8,7 @@ import type { PageFragmentEvent, PageFragmentHandler, PluginContext } from "emda
 import { getPluginSettings } from "emdash";
 
 import { SETTINGS_DEFAULTS, SETTINGS_KEYS, SETTINGS_PLUGIN_ID, flagValue } from "./settings.js";
-
-/** Auth surfaces already include their own nav — skip to avoid duplicate controls. */
-const SKIP_PREFIXES = [
-	"/_emdash",
-	"/auth",
-	"/account",
-	"/api/auth",
-	"/login",
-	"/signup",
-	"/admin",
-	"/organization",
-	"/audit-log",
-];
+import { shouldSkipPath } from "./account-menu-paths.js";
 
 const FRAGMENT_KEY = "better-auth:account-menu";
 
@@ -33,10 +21,6 @@ const FRAGMENT_STYLES = `#emdash-ba-account-menu{position:fixed;right:1rem;botto
 :root.dark #emdash-ba-account-menu .emdash-ba-account-menu__link{background:#1a1a1a;color:#f5f5f5;border-color:#444}`;
 
 const FRAGMENT_SCRIPT = `(function(){var root=document.getElementById("emdash-ba-account-menu");if(!root)return;var a=root.querySelector("a");if(!a)return;function show(href,label){a.href=href;a.textContent=label;root.hidden=false}fetch("/api/auth/get-session",{credentials:"include"}).then(function(r){return r.json()}).then(function(d){if(d&&d.user)show("/account","Account");else show("/auth/sign-in","Sign in")}).catch(function(){show("/auth/sign-in","Sign in")})})();`;
-
-function shouldSkipPath(pathname: string): boolean {
-	return SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-}
 
 async function accountMenuEnabled(): Promise<boolean> {
 	try {

@@ -91,7 +91,7 @@ Deploy, then open `/login` or `/signup`.
 
 ### Account link on public pages
 
-Better Auth settings → **Show account menu on site pages** (off by default) injects a small Sign in / Account control on content pages via EmDash `page:fragments`. To place the link in your own header instead:
+Better Auth settings → **Show account menu on site pages** (off by default) injects a small Sign in / Account control on content pages via EmDash `page:fragments`. The control is fixed at the bottom right and may cover page content or a cookie banner. To place the link in your own header instead, leave this setting off and use:
 
 ```astro
 {Astro.locals.user ? (
