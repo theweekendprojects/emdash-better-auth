@@ -370,6 +370,32 @@ Every view this package renders (sign-in, account, admin, organization, audit lo
 `/account` and `/auth` pages allow the view paths the plugins declare under `viewPaths.settings` / `viewPaths.auth`.
 Without `betterAuthUi()` the list is empty and nothing changes.
 
+### Organization profile extension
+
+To supply organization options and role labels, export a factory from a server-side module and include it in the Worker bundle:
+
+```ts
+// astro.config.mjs
+import { betterAuthOrganizationProfile } from "emdash-better-auth/vite";
+
+export default defineConfig({
+  vite: { plugins: [betterAuthOrganizationProfile("./src/organization-profile.ts")] },
+});
+```
+
+```ts
+// src/organization-profile.ts
+import type { OrganizationProfileFactory } from "emdash-better-auth";
+
+const profile: OrganizationProfileFactory = async ({ db, storage, email, baseURL }) => ({
+  organizationConfig: {}, // Add Better Auth organization options here.
+  roleLabels: { owner: "Owner" },
+});
+export default profile;
+```
+
+The factory runs at request time with the site's runtime context. Keep secrets in the runtime environment rather than in the module. Without a profile, organization invitation behavior is unchanged.
+
 A tab lands in the dashboard sidebar automatically: its `view` id decides the group (Account vs Workspace), and the
 component renders inside the same shell (sidebar, top bar, auth context) as the built-in pages. The tab's own route is
 served under `/account/<view>`.

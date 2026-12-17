@@ -37,7 +37,7 @@
     "build:css": "tailwindcss -i src/ui/auth.css -o dist/auth.css --minify",
     "prepack": "pnpm run build:css",
     "selfcheck": "bash scripts/selfcheck.sh",
-    "selfcheck:native": "pnpm run build:css && node --no-warnings scripts/access.selfcheck.ts && node --no-warnings scripts/chart.selfcheck.ts && node --no-warnings scripts/device.selfcheck.ts && node --no-warnings scripts/session-cap.selfcheck.ts && node --no-warnings scripts/ui-patches.selfcheck.ts && node --no-warnings scripts/auth-css.selfcheck.ts",
+    "selfcheck:native": "pnpm run build:css && node --no-warnings scripts/access.selfcheck.ts && node --no-warnings scripts/chart.selfcheck.ts && node --no-warnings scripts/device.selfcheck.ts && node --no-warnings scripts/session-cap.selfcheck.ts && node --no-warnings scripts/ui-patches.selfcheck.ts && node --no-warnings scripts/auth-css.selfcheck.ts && node --no-warnings scripts/organization-profile.selfcheck.ts",
     "test": "pnpm run selfcheck && pnpm run selfcheck:native",
     "selfcheck:all": "pnpm test"
   },
@@ -127,6 +127,10 @@
     "./pages/organization/index": {
       "import": "./src/pages/organization/index.astro",
       "default": "./src/pages/organization/index.astro"
+    },
+    "./organization-profile": {
+      "import": "./src/organization-profile-entry.ts",
+      "default": "./src/organization-profile-entry.ts"
     },
     "./ui-plugins": {
       "import": "./src/ui-plugins.ts",
