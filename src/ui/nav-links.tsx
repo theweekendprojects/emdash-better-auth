@@ -11,6 +11,7 @@
 
 import type { UserButtonLink } from "@better-auth-ui/heroui";
 import { Briefcase, ClockArrowRotateLeft, Persons } from "@gravity-ui/icons";
+import { type OperatorPaths, publicOperatorPaths } from "../operator-console.js";
 
 /**
  * EmDash logo mark (rounded square + dash), taken from EmDash's own admin
@@ -43,6 +44,15 @@ export interface NavLinkFlags {
 	auditLogEnabled?: boolean;
 	/** Organizations are on (/organization exists). */
 	orgEnabled?: boolean;
+	/**
+	 * When true, operator links are omitted on the public account/org surfaces
+	 * (they live under `/_emdash/better-auth/…` instead).
+	 */
+	operatorAdminInEmdashAdmin?: boolean;
+	/** Admin + audit hrefs (public vs EmDash console). */
+	operatorPaths?: OperatorPaths;
+	/** When operator UI is EmDash-only, still show console links on operator pages. */
+	showOperatorNavLinks?: boolean;
 }
 
 export function buildNavLinks({
@@ -50,20 +60,24 @@ export function buildNavLinks({
 	adminEnabled = false,
 	auditLogEnabled = false,
 	orgEnabled = false,
+	operatorAdminInEmdashAdmin = false,
+	operatorPaths = publicOperatorPaths(),
+	showOperatorNavLinks = false,
 }: NavLinkFlags): UserButtonLink[] {
 	const links: UserButtonLink[] = [];
-	if (isEmdashAdmin && adminEnabled) {
+	const showOperatorLinks = !operatorAdminInEmdashAdmin || showOperatorNavLinks;
+	if (isEmdashAdmin && adminEnabled && showOperatorLinks) {
 		links.push({
 			label: "Manage users",
-			href: "/admin",
+			href: operatorPaths.adminRoot,
 			icon: <Persons className="text-muted" />,
 			visibility: "authenticated",
 		});
 	}
-	if (isEmdashAdmin && auditLogEnabled) {
+	if (isEmdashAdmin && auditLogEnabled && showOperatorLinks) {
 		links.push({
 			label: "Audit log",
-			href: "/audit-log",
+			href: operatorPaths.auditRoot,
 			icon: <ClockArrowRotateLeft className="text-muted" />,
 			visibility: "authenticated",
 		});

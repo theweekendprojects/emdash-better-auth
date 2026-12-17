@@ -201,6 +201,20 @@ export async function adminEnabled(): Promise<boolean> {
 }
 
 /**
+ * When true, Better Auth operator pages render only under `/_emdash/better-auth/…`
+ * and public `/admin` + `/audit-log` routes 404. Never throws.
+ */
+export async function operatorAdminInEmdashAdmin(): Promise<boolean> {
+	let saved: Record<string, unknown> = {};
+	try {
+		saved = await getPluginSettings(SETTINGS_PLUGIN_ID);
+	} catch {
+		// Settings unavailable — default off.
+	}
+	return resolveSettings(saved, {}).operatorAdminInEmdashAdmin;
+}
+
+/**
  * Whether the organization (multi-tenancy) plugin is enabled site-wide. Same
  * source of truth/precedence as the auth route, so the org UI pages and
  * switcher only render when the backend `organization()` plugin is registered.

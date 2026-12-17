@@ -18,7 +18,12 @@ import { flagValue, resolveSettings } from "../src/settings.js";
 	equal(r.teamsEnabled, false);
 	equal(r.apiKeyEnabled, false);
 	equal(r.passkeyEnabled, false);
+	equal(r.operatorAdminInEmdashAdmin, false);
 }
+
+equal(resolveSettings({ operatorAdminInEmdashAdmin: true }, {}).operatorAdminInEmdashAdmin, true);
+equal(resolveSettings({ operatorAdminInEmdashAdmin: "1" }, {}).operatorAdminInEmdashAdmin, true);
+equal(resolveSettings({ operatorAdminInEmdashAdmin: "false" }, {}).operatorAdminInEmdashAdmin, false);
 
 // 1b. apiKeyEnabled / passkeyEnabled turn on from saved booleans and coerce
 //     the string shape EmDash form persistence produces.

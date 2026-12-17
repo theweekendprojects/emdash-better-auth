@@ -52,6 +52,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider, useTheme } from "next-themes";
 import * as React from "react";
 import { buildNavLinks } from "./nav-links.js";
+import { type OperatorPaths, publicOperatorPaths } from "../operator-console.js";
 
 import { authClient } from "../client.js";
 
@@ -155,6 +156,9 @@ export interface AccountViewProps {
 	auditLogEnabled?: boolean;
 	/** Whether the admin user-management plugin is on (links to /admin). */
 	adminEnabled?: boolean;
+	/** Operator UI only under `/_emdash/better-auth/…` (no public `/admin`). */
+	operatorAdminInEmdashAdmin?: boolean;
+	operatorPaths?: OperatorPaths;
 	/**
 	 * Whether email-OTP is enabled (mirrors `emailOtpEnabled`). When true, the
 	 * email-otp UI plugin wires OTP-based email change / verification into the
@@ -196,6 +200,8 @@ export default function AccountView({
 	oidcProviderEnabled = false,
 	auditLogEnabled = false,
 	adminEnabled = false,
+	operatorAdminInEmdashAdmin = false,
+	operatorPaths = publicOperatorPaths(),
 	emailOtpEnabled = false,
 	multiSessionEnabled = false,
 	planPriceIds = {},
@@ -227,6 +233,9 @@ export default function AccountView({
 		adminEnabled,
 		auditLogEnabled,
 		orgEnabled,
+		operatorAdminInEmdashAdmin,
+		operatorPaths,
+		showOperatorNavLinks: section === "admin" || section === "audit",
 	});
 
 	return (
@@ -246,7 +255,7 @@ export default function AccountView({
 					basePaths={{
 						auth: "/auth",
 						settings: "/account",
-						admin: "/admin",
+						admin: operatorPaths.adminRoot,
 						organization: "/organization",
 					}}
 					// The Settings view handles account editing (name, avatar,
@@ -351,6 +360,8 @@ export default function AccountView({
 						isAdmin={isEmdashAdmin}
 						role={role}
 						adminEnabled={adminEnabled}
+						operatorAdminInEmdashAdmin={operatorAdminInEmdashAdmin}
+						operatorPaths={operatorPaths}
 						userMenu={<UserButton size="icon" placement="bottom end" links={adminLinks} />}
 					>
 					</DashboardShell>
