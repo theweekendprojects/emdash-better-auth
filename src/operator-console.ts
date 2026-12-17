@@ -47,3 +47,13 @@ export function emdashOperatorPaths(): OperatorPaths {
 export function operatorPathsFor(consoleMode: boolean): OperatorPaths {
 	return consoleMode ? emdashOperatorPaths() : publicOperatorPaths();
 }
+
+/** Visibility of operator controls on public pages and console pages. */
+export function operatorVisibility(consoleMode: boolean, section: "account" | "organization" | "admin" | "audit", isAdmin: boolean, auditEnabled: boolean) {
+	return {
+		administration: isAdmin && (!consoleMode || section === "admin" || section === "audit"),
+		accountUsersLink: !consoleMode,
+		homeUsers: isAdmin && !consoleMode,
+		homeAudit: auditEnabled && !consoleMode,
+	};
+}

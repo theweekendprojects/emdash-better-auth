@@ -43,7 +43,7 @@ import { DashboardLayout } from "./dashboard/layout.js";
 import type { NavGroup, NavItem } from "./dashboard/sidebar.js";
 import { Accounts } from "./dashboard/users.js";
 import { TableRaceBoundary } from "./race-boundary.js";
-import { type OperatorPaths, publicOperatorPaths } from "../operator-console.js";
+import { type OperatorPaths, operatorVisibility, publicOperatorPaths } from "../operator-console.js";
 
 export type Section = "account" | "admin" | "audit" | "organization";
 
@@ -180,11 +180,11 @@ export function DashboardShell({
 		...(staff && hasCards("oauthProvider") ? [item("connected-apps", "Connected apps")] : []),
 		...tabs.filter(({ t, p }: { t: { view: string }; p: Plugin }) => ACCOUNT_TABS.has(t.view) && (staff || p.id !== "oauthProvider")).map(tabItem),
 	];
-	const hideAdministrationOnAccount = operatorAdminInEmdashAdmin && section === "account";
+	const visibility = operatorVisibility(operatorAdminInEmdashAdmin, section, isAdmin, auditLogEnabled);
 	const administration: NavItem[] =
-		isAdmin && !hideAdministrationOnAccount
+		visibility.administration
 			? [
-					item("users", "Users"),
+					...(visibility.accountUsersLink ? [item("users", "Users")] : []),
 					...fixed(adminEnabled, "User management", operatorPaths.adminRoot, <DevIcon />, "admin"),
 					...fixed(auditLogEnabled, "Audit log", operatorPaths.auditRoot, <ChangeLogIcon />, "audit"),
 				]
@@ -213,7 +213,7 @@ export function DashboardShell({
 	} else if (section === "organization") {
 		body = frame(<TableRaceBoundary><Organization view={path} /></TableRaceBoundary>, true);
 	} else if (path === "home") {
-		body = <Home orgEnabled={orgEnabled} auditLogEnabled={auditLogEnabled} isAdmin={isAdmin} />;
+		body = <Home orgEnabled={orgEnabled} auditLogEnabled={visibility.homeAudit} isAdmin={visibility.homeUsers} />;
 	} else if (path === "users") {
 		body = <Accounts />;
 	} else if (path === "activity") {

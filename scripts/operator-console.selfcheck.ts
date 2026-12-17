@@ -1,5 +1,5 @@
 import { deepEqual } from "./assert.js";
-import { operatorPathsFor } from "../src/operator-console.js";
+import { operatorPathsFor, operatorVisibility } from "../src/operator-console.js";
 import { resolveSettings } from "../src/settings.js";
 
 deepEqual(operatorPathsFor(resolveSettings({}, {}).operatorAdminInEmdashAdmin), {
@@ -16,4 +16,9 @@ deepEqual(operatorPathsFor(resolveSettings({ operatorAdminInEmdashAdmin: true },
 	auditLogView: "/_emdash/better-auth/audit-log/log",
 	backToAdmin: "/_emdash/better-auth/users",
 });
+deepEqual(operatorVisibility(true, "account", true, true), { administration: false, accountUsersLink: false, homeUsers: false, homeAudit: false });
+deepEqual(operatorVisibility(true, "organization", true, true), { administration: false, accountUsersLink: false, homeUsers: false, homeAudit: false });
+deepEqual(operatorVisibility(true, "admin", true, true), { administration: true, accountUsersLink: false, homeUsers: false, homeAudit: false });
+deepEqual(operatorVisibility(false, "account", true, true), { administration: true, accountUsersLink: true, homeUsers: true, homeAudit: true });
+deepEqual(operatorVisibility(true, "audit", false, true), { administration: false, accountUsersLink: false, homeUsers: false, homeAudit: false });
 console.log("operator-console self-check: all cases passed");
