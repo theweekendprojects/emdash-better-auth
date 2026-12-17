@@ -1,7 +1,7 @@
 name: CI
 
-# Runs the plugin's self-checks on every push and PR — including the ones
-# Dependabot opens. The key gate for a dependency bump is the Better Auth UI
+# Runs the same `pnpm test` command contributors use on every push and PR,
+# including Dependabot PRs. The key gate for a dependency bump is the Better Auth UI
 # source patch (scripts/ui-patches.selfcheck.ts): it loads the *installed*
 # @better-auth-ui/heroui build and fails here if ORG_PROFILE_RESET no longer
 # matches, so a bump that breaks the regex patch is caught in the PR instead of
@@ -40,8 +40,5 @@ jobs:
         # Dependabot PR updates both, so the install stays reproducible.
         run: pnpm install --frozen-lockfile
 
-      - name: tsc-compiled self-checks
-        run: pnpm run selfcheck
-
-      - name: native self-checks (incl. Better Auth UI patch vs installed build)
-        run: pnpm run selfcheck:native
+      - name: Test (compiled and native self-checks)
+        run: pnpm test
