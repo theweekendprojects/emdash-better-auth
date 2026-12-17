@@ -6,7 +6,7 @@
  * so a Better-Auth account IS an EmDash user.
  */
 
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins";
@@ -28,7 +28,7 @@ import { auditLog } from "better-auth-audit-logs";
 import { createAuditLogStorage } from "./audit-log-storage.js";
 import Stripe from "stripe";
 import type { Kysely } from "kysely";
-import { emdashAdapter, setAdapterModelRoutes, type BetterAuthStorage } from "./emdash-adapter.js";
+import { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
 import type { AdapterModelRoute } from "./emdash-adapter.js";
 import {
 	PLAN_DEFINITIONS,
@@ -180,8 +180,8 @@ export interface BetterAuthOptions {
 	 * and the active-team session field.
 	 */
 	teamsEnabled?: boolean;
-	/** Extra Better Auth server plugins registered via `betterAuthProvider({ serverExtension })`. */
-	serverExtensionPlugins?: readonly unknown[];
+	/** Extra Better Auth server plugins loaded from the runtime extension module. */
+	serverExtensionPlugins?: readonly BetterAuthPlugin[];
 	/** Extra model→storage routes for those plugins (see server-extension.ts). */
 	serverExtensionModelRoutes?: readonly AdapterModelRoute[];
 	/**
@@ -457,7 +457,6 @@ export function createBetterAuth(
 	storage: BetterAuthStorage,
 	options: BetterAuthOptions,
 ) {
-	setAdapterModelRoutes([...(options.serverExtensionModelRoutes ?? [])]);
 	const emailPipeline = options.email || null;
 
 	// Verification behavior — admin-configurable, defaulting to the mandatory
@@ -527,7 +526,7 @@ export function createBetterAuth(
 		// specify its own. We also set it for general app identification.
 		appName: issuer,
 		// Our adapter routes user -> users table, others -> plugin storage.
-		database: emdashAdapter(db as unknown as Kysely<{ users: never }>, storage),
+		database: emdashAdapter(db as unknown as Kysely<{ users: never }>, storage, options.serverExtensionModelRoutes),
 		// Username is always required (no toggle): a mix of users with and
 		// without a handle would make bylines/comments/public identity
 		// inconsistent. The Better Auth `username` plugin makes the field

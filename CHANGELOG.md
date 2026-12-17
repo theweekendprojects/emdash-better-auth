@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
-- **Server extension API** — `betterAuthProvider({ serverExtension, serverExtensionFactory })` for extra Better Auth plugins, plugin-storage collections, and adapter model routes; exports `setUserPremium()` for non-Stripe billing ([#22](https://github.com/theweekendprojects/emdash-better-auth/issues/22)).
+- **Server extension API** — `betterAuthServerExtension(module)` for runtime Better Auth plugins and model routes, with build-time provider storage declarations; exports `setUserPremium()` for non-Stripe billing ([#22](https://github.com/theweekendprojects/emdash-better-auth/issues/22)).
 
 ## [0.17.1] - 2026-11-23
 ### Added

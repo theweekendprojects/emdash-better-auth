@@ -26,6 +26,7 @@ import { getPluginSettings } from "emdash";
 import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
 import { createBetterAuth } from "./auth.js";
+import serverExtensionModule from "emdash-better-auth/server-extension";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
 import { resolveServerExtension } from "./server-extension.js";
 import {
@@ -271,7 +272,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 	const baseURL = settings.baseUrl ?? envConfig.baseURL;
 	const trustedOrigins = Array.from(new Set([baseURL, requestOrigin]));
 
-	const serverExtension = await resolveServerExtension({
+	const serverExtension = await resolveServerExtension(serverExtensionModule, {
 		storage,
 		db: runtime.db,
 		email: runtime.email || null,
@@ -382,7 +383,8 @@ const handler: APIRoute = async ({ request, session, site }) => {
 					const headers = new Headers();
 					if (setCookie) headers.set("cookie", setCookie);
 					const result = await auth.api.getSession({ headers });
-					const userId = result?.user?.id;
+					const user = result?.user as { id: string } | undefined;
+					const userId = user?.id;
 					if (userId) await session.set("user", { id: userId });
 				} catch (err) {
 					console.error("[better-auth] session bridge failed:", err);
@@ -512,7 +514,8 @@ export async function rebridgeSession(Astro: AstroGlobal): Promise<Response | nu
 		const userId = await withEmDashRuntime(async (runtime) => {
 			const { auth } = await createAuthForRequest(Astro.request, Astro.site, runtime);
 			const result = await auth.api.getSession({ headers: Astro.request.headers });
-			return result?.user?.id as string | undefined;
+			const user = result?.user as { id: string } | undefined;
+			return user?.id;
 		});
 		if (!userId) return null;
 		Astro.session.set("user", { id: userId });

@@ -30,17 +30,13 @@ import type { AuthProviderDescriptor, PluginDescriptor, PluginStorageConfig } fr
 
 import {
 	mergeAuthProviderStorage,
-	setBetterAuthServerExtension,
 	type BetterAuthServerExtension,
-	type BetterAuthServerExtensionFactory,
 } from "./server-extension.js";
 import { SETTINGS_ADMIN_PAGE_PATH, SETTINGS_PLUGIN_ID } from "./settings.js";
 
 export type BetterAuthProviderOptions = {
-	/** Static server plugins, storage collections, and adapter model routes (#22). */
-	serverExtension?: BetterAuthServerExtension;
-	/** Per-request server extension (merged over {@link serverExtension}). */
-	serverExtensionFactory?: BetterAuthServerExtensionFactory;
+	/** Extra storage collections declared when the site is built. */
+	serverExtension?: Pick<BetterAuthServerExtension, "storageCollections">;
 };
 
 export { createBetterAuth, type BetterAuthOptions, ROLE_SUBSCRIBER } from "./auth.js";
@@ -237,10 +233,6 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
  *   - contributes a login button to the admin login page via `adminEntry`.
  */
 export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthProviderDescriptor {
-	setBetterAuthServerExtension({
-		static: options?.serverExtension,
-		factory: options?.serverExtensionFactory,
-	});
 	return {
 		id: PROVIDER_ID,
 		label: "Better Auth",
