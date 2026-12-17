@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Account menu fragment** — Better Auth settings toggle (default off) registers a `page:fragments` control on public pages with a client-side `/api/auth/get-session` check ([#9](https://github.com/theweekendprojects/emdash-better-auth/issues/9)).
+
 ## [0.17.1] - 2026-11-23
 ### Added
 - **Premium switch on the admin user sheet.** Admins can set `premium` on a user from the Users admin
