@@ -27,7 +27,7 @@ import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
 import { createBetterAuth } from "./auth.js";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
-import { getOrganizationProfileFactory } from "./organization-profile.js";
+import profileFactory from "emdash-better-auth/organization-profile";
 import {
 	SETTINGS_PLUGIN_ID,
 	SOCIAL_PROVIDERS,
@@ -271,7 +271,6 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 	const baseURL = settings.baseUrl ?? envConfig.baseURL;
 	const trustedOrigins = Array.from(new Set([baseURL, requestOrigin]));
 
-	const profileFactory = getOrganizationProfileFactory();
 	let organizationPluginConfig: Record<string, unknown> | undefined;
 	if (profileFactory) {
 		const profile = await profileFactory({
@@ -308,6 +307,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		orgEnabled: settings.orgEnabled,
 		teamsEnabled: settings.teamsEnabled,
 		organizationPluginConfig,
+		organizationProfileRegistered: Boolean(profileFactory),
 		// OIDC / OAuth 2.1 identity provider.
 		oidcProviderEnabled: settings.oidcProviderEnabled,
 		// Passwordless + session + security + extra-provider feature flags,
