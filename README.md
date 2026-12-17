@@ -253,6 +253,12 @@ EmDash roles: subscriber `10` (every sign-up), contributor `20`, author `30`, ed
 to the first workspace page after sign-in (or the profile). Pages a role may not see answer 404/403; the menu is a
 convenience, the server still enforces access.
 
+### Better Auth user-management roles
+
+EmDash and Better Auth keep separate roles. The EmDash administrator role allows an account to open the user-management page; Better Auth checks the current session's permissions before allowing user-management operations. A stored Better Auth role takes precedence over the automatic administrator fallback for an EmDash administrator without a stored role. Better Auth may store the default `user` role on signup, so promoting the EmDash role alone may still leave user management denied.
+
+To grant access deliberately, have another authorized Better Auth administrator open **User management**, select the account, set its Better Auth **Role** to `admin`, and save. The affected administrator can then refresh the page. This does not change the EmDash role. If no authorized Better Auth administrator is available, contact the site operator for an authorized recovery; do not grant roles to accounts without verifying their identity and intended access.
+
 **Sessions & activity** shows each device and IP (Cloudflare's `cf-connecting-ip` is used first), with a sign-out per
 session, and the recent sign-ins and failed attempts when audit logging is on.
 
