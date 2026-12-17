@@ -61,12 +61,14 @@ cat > "$OUT/tsconfig.json" <<EOF
     "$ROOT/src/billing-plans.ts",
     "$ROOT/src/settings.ts",
     "$ROOT/src/admin-role-help.ts",
+    "$ROOT/src/organization-options.ts",
     "$ROOT/scripts/where-pushdown.selfcheck.ts",
     "$ROOT/scripts/additional-data.selfcheck.ts",
     "$ROOT/scripts/unique-constraint.selfcheck.ts",
     "$ROOT/scripts/billing-plans.selfcheck.ts",
     "$ROOT/scripts/settings-resolve.selfcheck.ts",
     "$ROOT/scripts/admin-role-help.selfcheck.ts",
+    "$ROOT/scripts/organization-options.selfcheck.ts",
     "$ROOT/scripts/write-settings-lock.selfcheck.ts"
   ]
 }
@@ -84,6 +86,9 @@ node "$OUT/js/scripts/unique-constraint.selfcheck.js"
 node "$OUT/js/scripts/billing-plans.selfcheck.js"
 node "$OUT/js/scripts/settings-resolve.selfcheck.js"
 node "$OUT/js/scripts/admin-role-help.selfcheck.js"
+node "$OUT/js/scripts/organization-options.selfcheck.js"
 node "$OUT/js/scripts/write-settings-lock.selfcheck.js"
+
+node --no-warnings "$ROOT/scripts/organization-profile.selfcheck.ts"
 
 echo "==> All self-checks passed"

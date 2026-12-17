@@ -28,13 +28,7 @@
 
 import type { AuthProviderDescriptor, PluginDescriptor, PluginStorageConfig } from "emdash";
 
-import { setOrganizationProfileFactory, type OrganizationProfileFactory } from "./organization-profile.js";
 import { SETTINGS_ADMIN_PAGE_PATH, SETTINGS_PLUGIN_ID } from "./settings.js";
-
-export type BetterAuthProviderOptions = {
-	/** Per-site factory for custom organization roles, hooks, and UI labels. */
-	organizationProfile?: OrganizationProfileFactory;
-};
 
 export { createBetterAuth, type BetterAuthOptions, ROLE_SUBSCRIBER } from "./auth.js";
 export { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
@@ -227,8 +221,7 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
  *   - declares the plugin storage collections it uses;
  *   - contributes a login button to the admin login page via `adminEntry`.
  */
-export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthProviderDescriptor {
-	setOrganizationProfileFactory(options?.organizationProfile);
+export function betterAuthProvider(): AuthProviderDescriptor {
 	return {
 		id: PROVIDER_ID,
 		label: "Better Auth",
