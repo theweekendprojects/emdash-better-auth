@@ -184,7 +184,7 @@ export function DashboardShell({
 	const administration: NavItem[] =
 		isAdmin && !hideAdministrationOnAccount
 			? [
-					...(hideAdministrationOnAccount ? [] : [item("users", "Users")]),
+					item("users", "Users"),
 					...fixed(adminEnabled, "User management", operatorPaths.adminRoot, <DevIcon />, "admin"),
 					...fixed(auditLogEnabled, "Audit log", operatorPaths.auditRoot, <ChangeLogIcon />, "audit"),
 				]
