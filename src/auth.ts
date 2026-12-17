@@ -6,7 +6,7 @@
  * so a Better-Auth account IS an EmDash user.
  */
 
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins";
@@ -29,6 +29,7 @@ import { createAuditLogStorage } from "./audit-log-storage.js";
 import Stripe from "stripe";
 import type { Kysely } from "kysely";
 import { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
+import type { AdapterModelRoute } from "./emdash-adapter.js";
 import {
 	PLAN_DEFINITIONS,
 	toStripePlans,
@@ -179,6 +180,10 @@ export interface BetterAuthOptions {
 	 * and the active-team session field.
 	 */
 	teamsEnabled?: boolean;
+	/** Extra Better Auth server plugins loaded from the runtime extension module. */
+	serverExtensionPlugins?: readonly BetterAuthPlugin[];
+	/** Extra model→storage routes for those plugins (see server-extension.ts). */
+	serverExtensionModelRoutes?: readonly AdapterModelRoute[];
 	/**
 	 * Whether the OIDC / OAuth 2.1 provider is enabled. Default false. When
 	 * true, the `jwt()` and `oauthProvider()` plugins are registered, turning
@@ -521,7 +526,7 @@ export function createBetterAuth(
 		// specify its own. We also set it for general app identification.
 		appName: issuer,
 		// Our adapter routes user -> users table, others -> plugin storage.
-		database: emdashAdapter(db as unknown as Kysely<{ users: never }>, storage),
+		database: emdashAdapter(db as unknown as Kysely<{ users: never }>, storage, options.serverExtensionModelRoutes),
 		// Username is always required (no toggle): a mix of users with and
 		// without a handle would make bylines/comments/public identity
 		// inconsistent. The Better Auth `username` plugin makes the field
@@ -1070,6 +1075,7 @@ export function createBetterAuth(
 			// (always shipped); operators can turn it off. The captcha endpoints
 			// list above includes /sign-in/username only matters while this is on.
 			...((options.usernameEnabled ?? true) ? [username()] : []),
+			...(options.serverExtensionPlugins ?? []),
 		],
 		advanced: {
 			// Cloudflare sends the client address in cf-connecting-ip; the default (x-forwarded-for)

@@ -60,11 +60,15 @@ cat > "$OUT/tsconfig.json" <<EOF
     "$ROOT/src/unique-constraint.ts",
     "$ROOT/src/billing-plans.ts",
     "$ROOT/src/settings.ts",
+    "$ROOT/src/premium-flag.ts",
+    "$ROOT/src/extension-model-routes.ts",
     "$ROOT/scripts/where-pushdown.selfcheck.ts",
     "$ROOT/scripts/additional-data.selfcheck.ts",
     "$ROOT/scripts/unique-constraint.selfcheck.ts",
     "$ROOT/scripts/billing-plans.selfcheck.ts",
     "$ROOT/scripts/settings-resolve.selfcheck.ts",
+    "$ROOT/scripts/premium-flag.selfcheck.ts",
+    "$ROOT/scripts/extension-model-routes.selfcheck.ts",
     "$ROOT/scripts/write-settings-lock.selfcheck.ts"
   ]
 }
@@ -81,6 +85,8 @@ node "$OUT/js/scripts/additional-data.selfcheck.js"
 node "$OUT/js/scripts/unique-constraint.selfcheck.js"
 node "$OUT/js/scripts/billing-plans.selfcheck.js"
 node "$OUT/js/scripts/settings-resolve.selfcheck.js"
+node "$OUT/js/scripts/premium-flag.selfcheck.js"
+node "$OUT/js/scripts/extension-model-routes.selfcheck.js"
 node "$OUT/js/scripts/write-settings-lock.selfcheck.js"
 
 echo "==> All self-checks passed"

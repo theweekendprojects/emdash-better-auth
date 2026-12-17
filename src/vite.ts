@@ -22,6 +22,17 @@ export interface BetterAuthUiOptions {
 	plugins: string;
 }
 
+/** Include a site's server extension module in the Worker bundle. */
+export function betterAuthServerExtension(module: string): Plugin {
+	const target = /^\.{0,2}\//.test(module) ? resolve(process.cwd(), module) : module;
+	return {
+		name: "emdash-better-auth:server-extension",
+		config: () => ({
+			resolve: { alias: [{ find: /^emdash-better-auth\/server-extension$/, replacement: target }] },
+		}),
+	};
+}
+
 export function betterAuthUi(options: BetterAuthUiOptions): Plugin {
 	const target = /^\.{0,2}\//.test(options.plugins) ? resolve(process.cwd(), options.plugins) : options.plugins;
 	return {
