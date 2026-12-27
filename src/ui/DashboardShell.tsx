@@ -24,6 +24,7 @@ import { Organization } from "@better-auth-ui/heroui/plugins/organization";
 import { useAuth } from "@better-auth-ui/react";
 import type * as React from "react";
 import { AuditLogTable } from "./AuditLogView.js";
+import { AdminRoleHelp } from "./AdminRoleHelp.js";
 import { Activity } from "./dashboard/activity.js";
 import { Home } from "./dashboard/home.js";
 import { HouseIcon } from "./dashboard/icons/breadcrumb/house-icon.js";
@@ -200,7 +201,7 @@ export function DashboardShell({
 
 	let body: React.ReactNode;
 	if (section === "admin") {
-		body = frame(<div className="admin-view"><Admin view={path} /></div>, true);
+		body = frame(<div className="admin-view"><AdminRoleHelp enabled={isAdmin && adminEnabled} /><Admin view={path} /></div>, true);
 	} else if (section === "audit") {
 		body = frame(<AuditLogTable mode="admin" />, true);
 	} else if (section === "organization") {
@@ -208,7 +209,7 @@ export function DashboardShell({
 	} else if (path === "home") {
 		body = <Home orgEnabled={orgEnabled} auditLogEnabled={auditLogEnabled} isAdmin={isAdmin} />;
 	} else if (path === "users") {
-		body = <Accounts />;
+		body = <><AdminRoleHelp enabled={isAdmin && adminEnabled} /><Accounts /></>;
 	} else if (path === "activity") {
 		body = frame(<Activity auditLogEnabled={auditLogEnabled} />, true);
 	} else if (path === "account") {
