@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-12-31
+
 ### Fixed
 - Explain Better Auth user-management permission denials to EmDash administrators and document how an authorized administrator can grant access, without changing existing roles.
 
