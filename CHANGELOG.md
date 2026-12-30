@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Headless auth provider.** Set `betterAuthProvider({ ui: "none" })` to use site-owned auth pages with the existing Better Auth API, storage, and EmDash session bridge.
+
 ### Fixed
 - Explain Better Auth user-management permission denials to EmDash administrators and document how an authorized administrator can grant access, without changing existing roles.
 

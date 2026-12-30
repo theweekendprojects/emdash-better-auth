@@ -207,6 +207,11 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
 	},
 } satisfies PluginStorageConfig;
 
+export interface BetterAuthProviderOptions {
+	/** Use "none" to supply your own auth pages. Defaults to "heroui". */
+	ui?: "heroui" | "none";
+}
+
 /**
  * Register Better-Auth with EmDash.
  *
@@ -214,18 +219,21 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
  *   - injects the catch-all Better-Auth route at `/api/auth/[...all]`
  *     (Better-Auth's default basePath), resolved from this package's exports;
  *   - declares the plugin storage collections it uses;
- *   - contributes a login button to the admin login page via `adminEntry`.
+ *   - by default, injects the bundled pages and contributes an admin login button.
  */
-export function betterAuthProvider(): AuthProviderDescriptor {
+export function betterAuthProvider({ ui = "heroui" }: BetterAuthProviderOptions = {}): AuthProviderDescriptor {
+	const provider = { id: PROVIDER_ID, label: "Better Auth", storage: BETTER_AUTH_STORAGE_CONFIG };
+	const authApi = { pattern: "/api/auth/[...all]", entrypoint: `${PACKAGE_NAME}/route` };
+
+	if (ui === "none") {
+		return { ...provider, routes: [authApi] };
+	}
+
 	return {
-		id: PROVIDER_ID,
-		label: "Better Auth",
+		...provider,
 		adminEntry: `${PACKAGE_NAME}/admin`,
 		routes: [
-			{
-				pattern: "/api/auth/[...all]",
-				entrypoint: `${PACKAGE_NAME}/route`,
-			},
+			authApi,
 			// Prebuilt Better Auth UI (HeroUI) auth views, shipped with the
 			// plugin so any EmDash site gets them without hand-writing auth
 			// pages. Self-styled — they don't touch the site's theme. The
@@ -299,7 +307,6 @@ export function betterAuthProvider(): AuthProviderDescriptor {
 				entrypoint: `${PACKAGE_NAME}/pages/organization/index`,
 			},
 		],
-		storage: BETTER_AUTH_STORAGE_CONFIG,
 	};
 }
 
