@@ -61,10 +61,22 @@ async function holdUntilSiblingsSettle(): Promise<void> {
 	}
 }
 
+const enrollmentFetch: typeof fetch = async (input, init) => {
+	const response = await fetch(input, init);
+	if (typeof window !== "undefined" && response.headers.get("x-better-auth-enrollment") === "required") {
+		window.location.assign("/auth/admin-two-factor");
+		return Response.json({
+			code: "ADMIN_TWO_FACTOR_ENROLLMENT_REQUIRED",
+			message: "Complete authenticator setup to continue.",
+		}, { status: 403 });
+	}
+	return response;
+};
+
 const orderedFetch: typeof fetch = async (input, init) => {
 	const url =
 		typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-	if (!url.includes("/organization/")) return fetch(input, init); // unrelated
+	if (!url.includes("/organization/")) return enrollmentFetch(input, init); // unrelated
 	if (!url.includes("has-permission")) {
 		otherInFlight++;
 		try {

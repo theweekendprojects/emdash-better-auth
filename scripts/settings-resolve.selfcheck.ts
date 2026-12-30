@@ -278,4 +278,12 @@ equal(resolveSettings({ accountMenuOnSitePages: "1" }, {}).accountMenuOnSitePage
 	equal(off.turnstileSiteKey, undefined);
 	equal(off.turnstileSecretKey, undefined);
 }
+{
+	equal(resolveSettings({}, {}).twoFactorPolicy, "off");
+	equal(resolveSettings({ twoFactorEnabled: true }, {}).twoFactorPolicy, "optional");
+	equal(resolveSettings({ twoFactorEnabled: true, twoFactorPolicy: "off" }, {}).twoFactorEnabled, false);
+	equal(resolveSettings({ twoFactorEnabled: false, twoFactorPolicy: "required-admins" }, {}).twoFactorEnabled, true);
+	equal(resolveSettings({ twoFactorPolicy: "unknown", twoFactorEnabled: true }, {}).twoFactorPolicy, "optional");
+}
+
 console.log("settings-resolve self-check: all cases passed");

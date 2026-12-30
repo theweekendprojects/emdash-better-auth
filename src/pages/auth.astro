@@ -31,7 +31,7 @@ import {
 	authPanelImageUrl,
 	termsAcceptance,
 } from "../providers.ts";
-import { rebridgeSession } from "../route.ts";
+import { needsAdminTwoFactorEnrollment, rebridgeSession } from "../route.ts";
 import { extraViews } from "../ui-plugin-views.ts";
 import AuthView from "../ui/AuthView.tsx";
 
@@ -109,6 +109,7 @@ const signedInAllowed = new Set([
 if (view === "sign-in") {
 	const healed = await rebridgeSession(Astro);
 	if (healed) return healed;
+	if (await needsAdminTwoFactorEnrollment(Astro)) return Astro.redirect("/auth/admin-two-factor");
 }
 if (Astro.locals.user && !signedInAllowed.has(view)) {
 	return Astro.redirect("/");
