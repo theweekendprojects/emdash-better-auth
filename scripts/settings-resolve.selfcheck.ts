@@ -286,4 +286,11 @@ equal(resolveSettings({ accountMenuOnSitePages: "1" }, {}).accountMenuOnSitePage
 	equal(resolveSettings({ twoFactorPolicy: "unknown", twoFactorEnabled: true }, {}).twoFactorPolicy, "optional");
 }
 
+{
+	equal(resolveSettings({ emailOtpEnabled: true, twoFactorEnabled: true }, {}).twoFactorEmailOtpEnabled, false);
+	equal(resolveSettings({ twoFactorEmailOtpEnabled: true }, {}).twoFactorEmailOtpEnabled, false);
+	equal(resolveSettings({ twoFactorEmailOtpEnabled: true, twoFactorPolicy: "optional" }, {}).twoFactorEmailOtpEnabled, true);
+	equal(resolveSettings({ twoFactorEmailOtpEnabled: true, twoFactorPolicy: "required-admins" }, {}).twoFactorEmailOtpEnabled, true);
+}
+
 console.log("settings-resolve self-check: all cases passed");

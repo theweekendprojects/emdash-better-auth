@@ -1,5 +1,7 @@
 import { APIError } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
+import type { OTPOptions } from "better-auth/plugins/two-factor";
+import type { BetterAuthStorage } from "./emdash-adapter.js";
 import { sql, type QueryExecutorProvider } from "kysely";
 
 const ADMIN_ROLE = 50;
@@ -17,13 +19,19 @@ export async function isTwoFactorAdministrator(db: UserDatabase, user: AuthUser)
 	return row.role >= ADMIN_ROLE;
 }
 
+export async function hasVerifiedAuthenticator(storage: BetterAuthStorage, userId: string): Promise<boolean> {
+	const { items } = await storage.twoFactors.query({ where: { userId }, limit: 1 });
+	const factor = items[0]?.data;
+	return !!factor && factor.verified !== false && factor.verified !== 0;
+}
+
 /**
  * Extend Better Auth's pending sign-in flow to administrators who establish
  * a session without a password. Reuse its challenge lifetime, attempt limit,
  * account lockout, and single-use recovery endpoints.
  */
-export function adminTwoFactor(db: UserDatabase) {
-	const plugin = twoFactor({ allowPasswordless: true, trustDeviceMaxAge: 0 });
+export function adminTwoFactor(db: UserDatabase, storage: BetterAuthStorage, otpOptions?: OTPOptions) {
+	const plugin = twoFactor({ allowPasswordless: true, trustDeviceMaxAge: 0, otpOptions });
 	return {
 		...plugin,
 		hooks: {
@@ -35,9 +43,10 @@ export function adminTwoFactor(db: UserDatabase) {
 				const run = handler as unknown as (context: HookContext) =>
 					Promise<{ headers: Headers; response?: unknown }>;
 				const wrapped = async (context: HookContext) => {
-					if (matcher(context)) return run(context);
 					const user = context.context.newSession?.user;
-					if (!user?.twoFactorEnabled || !(await isTwoFactorAdministrator(db, user))) {
+					const requiredAdmin = user?.twoFactorEnabled && await isTwoFactorAdministrator(db, user);
+					if (!requiredAdmin && matcher(context)) return run(context);
+					if (!user || !requiredAdmin || !(await hasVerifiedAuthenticator(storage, user.id))) {
 						return { headers: new Headers(), response: undefined };
 					}
 					const result = await run(context);
@@ -52,6 +61,10 @@ export function adminTwoFactor(db: UserDatabase) {
 						}
 						result.headers.set("Location", target.pathname + target.search);
 						return { ...result, response: new APIError("FOUND", undefined, result.headers) };
+					}
+					const challenge = result.response as { twoFactorRedirect?: boolean; twoFactorMethods?: string[] } | undefined;
+					if (challenge?.twoFactorRedirect && challenge.twoFactorMethods) {
+						return { ...result, response: { ...challenge, twoFactorMethods: challenge.twoFactorMethods.filter((method) => method !== "otp") } };
 					}
 					return result;
 				};

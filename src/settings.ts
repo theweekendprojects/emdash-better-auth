@@ -92,6 +92,7 @@ export const SETTINGS_KEYS = {
 	betterAuthSecret: "betterAuthSecret",
 	twoFactorEnabled: "twoFactorEnabled",
 	twoFactorPolicy: "twoFactorPolicy",
+	twoFactorEmailOtpEnabled: "twoFactorEmailOtpEnabled",
 	usernameEnabled: "usernameEnabled",
 	apiKeyEnabled: "apiKeyEnabled",
 	passkeyEnabled: "passkeyEnabled",
@@ -146,6 +147,7 @@ export const SETTINGS_DEFAULTS = {
 	sendOnSignIn: true,
 	autoSignInAfterVerification: true,
 	twoFactorEnabled: false,
+	twoFactorEmailOtpEnabled: false,
 	// On by default: usernames have always shipped, so defaulting to true keeps
 	// existing sites unchanged. Operators can turn public usernames off.
 	usernameEnabled: true,
@@ -199,6 +201,7 @@ const BOOLEAN_KEYS = [
 	SETTINGS_KEYS.sendOnSignIn,
 	SETTINGS_KEYS.autoSignInAfterVerification,
 	SETTINGS_KEYS.twoFactorEnabled,
+	SETTINGS_KEYS.twoFactorEmailOtpEnabled,
 	SETTINGS_KEYS.usernameEnabled,
 	SETTINGS_KEYS.apiKeyEnabled,
 	SETTINGS_KEYS.passkeyEnabled,
@@ -449,6 +452,7 @@ export interface ResolvedAuthSettings {
 	autoSignInAfterVerification: boolean;
 	twoFactorEnabled: boolean;
 	twoFactorPolicy: TwoFactorPolicy;
+	twoFactorEmailOtpEnabled: boolean;
 	/** Username plugin (public handle, username sign-in) enabled. Default true. */
 	usernameEnabled: boolean;
 	/** API key plugin enabled. */
@@ -842,6 +846,7 @@ export function resolveSettings(
 		autoSignInAfterVerification,
 		twoFactorEnabled: twoFactorPolicy !== "off",
 		twoFactorPolicy,
+		twoFactorEmailOtpEnabled: twoFactorPolicy !== "off" && flagValue(saved, SETTINGS_KEYS.twoFactorEmailOtpEnabled),
 		usernameEnabled,
 		apiKeyEnabled,
 		passkeyEnabled,

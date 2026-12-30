@@ -22,7 +22,7 @@ import {
 	passkeyEnabled,
 	planPriceIds,
 	teamsEnabled,
-	twoFactorEnabled,
+	twoFactorSettings,
 	usernameEnabled,
 } from "./providers.ts";
 import { operatorPathsFor } from "./operator-console.ts";
@@ -54,7 +54,7 @@ export async function accountProps(role: number | undefined, extras?: AccountPro
 			accentColor(),
 			billingEnabled(),
 			configuredSocialProviders(),
-			twoFactorEnabled(),
+			twoFactorSettings(),
 			usernameEnabled(),
 			orgEnabled(),
 			teamsEnabled(),
@@ -76,7 +76,9 @@ export async function accountProps(role: number | undefined, extras?: AccountPro
 			tagline: siteSettings?.tagline ?? "",
 			logoUrl: siteSettings?.logo?.url ?? null,
 			socialProviders: social,
-			twoFactorEnabled: twoFactor,
+			twoFactorEnabled: twoFactor.twoFactorEnabled,
+			twoFactorEmailOtpEnabled: twoFactor.twoFactorEmailOtpEnabled &&
+				(twoFactor.twoFactorPolicy !== "required-admins" || (role ?? 0) < ROLE_ADMIN),
 			usernameEnabled: username,
 			orgEnabled: org,
 			teamsEnabled: teams,

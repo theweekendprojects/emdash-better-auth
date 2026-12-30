@@ -26,7 +26,7 @@ import { env } from "cloudflare:workers";
 import { getPluginSettings } from "emdash";
 import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
-import { isTwoFactorAdministrator } from "./admin-two-factor.js";
+import { hasVerifiedAuthenticator, isTwoFactorAdministrator } from "./admin-two-factor.js";
 import { createBetterAuth } from "./auth.js";
 import serverExtensionModule from "emdash-better-auth/server-extension";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
@@ -51,11 +51,11 @@ interface PolicySession {
 
 export async function needsAdminTwoFactorEnrollment(Astro: AstroGlobal): Promise<boolean> {
 	return withEmDashRuntime(async (runtime) => {
-		const { auth, authOptions } = await createAuthForRequest(Astro.request, Astro.site, runtime);
+		const { auth, authOptions, storage } = await createAuthForRequest(Astro.request, Astro.site, runtime);
 		if (!authOptions.requireAdminTwoFactor) return false;
 		const current = await auth.api.getSession({ headers: Astro.request.headers }) as PolicySession | null;
-		return !!current && !current.user.twoFactorEnabled &&
-			await isTwoFactorAdministrator(runtime.db, current.user);
+		return !!current && await isTwoFactorAdministrator(runtime.db, current.user) &&
+			!(await hasVerifiedAuthenticator(storage, current.user.id));
 	});
 }
 
@@ -78,6 +78,7 @@ const SESSION_ESTABLISHING = [
 	// them as logged out. `verify-totp` / `verify-backup-code` cover TOTP; the
 	// prefix-less exact paths mirror how the sign-in entries are matched.
 	"/api/auth/two-factor/verify-totp",
+	"/api/auth/two-factor/verify-otp",
 	"/api/auth/two-factor/verify-backup-code",
 	// Passkey sign-in: the session is created when the WebAuthn authentication
 	// assertion is verified here (not at generate-options). Without this, a
@@ -324,6 +325,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		// Two-factor authentication is a feature flag; only enable when
 		// the admin has opted in via settings.
 		twoFactorEnabled: settings.twoFactorEnabled,
+		twoFactorEmailOtpEnabled: settings.twoFactorEmailOtpEnabled,
 		requireAdminTwoFactor: settings.twoFactorPolicy === "required-admins",
 		usernameEnabled: settings.usernameEnabled,
 		// API key + passkey feature flags, same opt-in pattern as 2FA.
@@ -382,7 +384,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 	};
 
 	const auth = createBetterAuth(runtime.db, storage, authOptions);
-	return { auth, authOptions };
+	return { auth, authOptions, storage };
 }
 
 const handler: APIRoute = async ({ request, session, site }) => {
@@ -396,7 +398,7 @@ const handler: APIRoute = async ({ request, session, site }) => {
 
 	try {
 		return await withEmDashRuntime(async (runtime) => {
-			const { auth, authOptions } = await createAuthForRequest(request, site, runtime);
+			const { auth, authOptions, storage } = await createAuthForRequest(request, site, runtime);
 			// A remembered device from the optional policy cannot satisfy a required
 			// administrator session. The policy uses a fresh authenticator challenge.
 			const headers = new Headers(request.headers);
@@ -444,7 +446,7 @@ const handler: APIRoute = async ({ request, session, site }) => {
 					if (result && userId) {
 						const required = authOptions.requireAdminTwoFactor &&
 							await isTwoFactorAdministrator(runtime.db, result.user);
-						const decision = adminSessionDecision(required, result.user.twoFactorEnabled === true,
+						const decision = adminSessionDecision(required, required && await hasVerifiedAuthenticator(storage, userId),
 							result.session.adminTwoFactorVerified === true, path);
 						if (decision === "mark-and-bridge") {
 							const context = await auth.$context;

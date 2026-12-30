@@ -7,6 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Email as a second factor.** Opt in to emailed two-factor codes through the configured EmDash email provider.
 - **Administrator 2FA policy.** Require authenticator enrollment and verification when administrators sign in through Better Auth, including passwordless sign-ins.
 
 ## [0.18.1] - 2026-12-31

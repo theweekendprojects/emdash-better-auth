@@ -15,7 +15,7 @@ import { viewPaths } from "@better-auth-ui/core";
 import { getSiteSettings } from "emdash";
 import {
 	configuredSocialProviders,
-	twoFactorEnabled,
+	twoFactorSettings,
 	usernameEnabled,
 	orgEnabled,
 	passkeyEnabled,
@@ -40,7 +40,7 @@ const view = path ?? "sign-in";
 
 // Whether 2FA is enabled site-wide — gates both the two-factor plugin on the
 // island and the challenge view path below (same setting the auth route reads).
-const is2faEnabled = await twoFactorEnabled();
+const { twoFactorEnabled: is2faEnabled } = await twoFactorSettings();
 const isUsernameEnabled = await usernameEnabled();
 // Whether organizations are enabled — gates the org UI plugin on the island
 // and the invitation-acceptance view path below.

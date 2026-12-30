@@ -300,6 +300,14 @@ function buildSettingsPage(
 				},
 				{
 					type: "toggle",
+					action_id: SETTINGS_KEYS.twoFactorEmailOtpEnabled,
+					label: "Offer email codes as a second factor",
+					description: "Users with a password and verified email can choose an emailed second factor. Keep email delivery available for enrolled users. Required administrator 2FA still uses an authenticator or backup code.",
+					initial_value: flagValue(saved, SETTINGS_KEYS.twoFactorEmailOtpEnabled),
+					condition: cond(SETTINGS_KEYS.twoFactorEnabled),
+				},
+				{
+					type: "toggle",
 					action_id: SETTINGS_KEYS.emailOtpEnabled,
 					label: "Enable email one-time codes (OTP)",
 					description:

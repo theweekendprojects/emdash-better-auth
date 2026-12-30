@@ -281,6 +281,19 @@ sessions remain valid until they expire or the administrator signs out. Turning 
 keeps enrolled users' TOTP and backup codes. Turning two-factor authentication off
 suspends the challenges and keeps the enrollment data.
 
+### Email codes as a second factor
+
+With two-factor authentication enabled, turn on **Offer email codes as a second factor**
+and configure a working email provider. Users with a password and verified email can
+choose an emailed code in their account security settings. They then sign in with
+their password and enter the single-use code sent to their inbox.
+
+The passwordless email sign-in setting is independent. Users who enroll only email
+as their second factor must start with a password so the two sign-in steps use different
+credentials. Administrators under the required policy use an authenticator or backup code.
+Before disabling email delivery, help email-only users switch to an authenticator or
+turn off the site’s two-factor policy temporarily to restore access.
+
 ## Email
 
 Better Auth doesn't send email; it hands the plugin a link, which goes out
