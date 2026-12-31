@@ -41,6 +41,7 @@
 import { definePlugin, invalidateSchemaObjectCache, SchemaRegistry } from "emdash";
 import { getDb } from "emdash/runtime";
 
+import { accountMenuPageFragmentHandler } from "./account-menu-fragment.js";
 import {
 	EDIT_SECRETS_FLAG,
 	SETTINGS_ADMIN_PAGE_PATH,
@@ -412,6 +413,14 @@ function buildSettingsPage(
 				},
 				{
 					type: "toggle",
+					action_id: SETTINGS_KEYS.accountMenuOnSitePages,
+					label: "Show account menu on site pages",
+					description:
+						"Off by default. When on, injects a small Sign in / Account control on public content pages via EmDash page fragments (client checks /api/auth/get-session). Skips auth and account routes. Sites that prefer native header links can leave this off and link to /account or /auth/sign-in in the theme.",
+					initial_value: flagValue(saved, SETTINGS_KEYS.accountMenuOnSitePages),
+				},
+				{
+					type: "toggle",
 					action_id: SETTINGS_KEYS.genericOAuthEnabled,
 					label: "Enable extra OAuth / OIDC providers",
 					description:
@@ -735,6 +744,9 @@ export function createPlugin() {
 		version: SETTINGS_PLUGIN_VERSION,
 		admin: {
 			pages: [{ path: SETTINGS_ADMIN_PAGE_PATH, label: "Better Auth", icon: "shield" }],
+		},
+		hooks: {
+			"page:fragments": accountMenuPageFragmentHandler,
 		},
 		routes: {
 			admin: {
