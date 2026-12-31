@@ -84,14 +84,15 @@ export async function configuredSocialProviders(): Promise<string[]> {
  * render when the backend actually registers the `twoFactor` plugin. Never
  * throws — a settings read failure degrades to the default (off).
  */
-export async function twoFactorEnabled(): Promise<boolean> {
+export async function twoFactorSettings() {
 	let saved: Record<string, unknown> = {};
 	try {
 		saved = await getPluginSettings(SETTINGS_PLUGIN_ID);
 	} catch {
 		// No DB / settings unavailable — fall back to the built-in default (off).
 	}
-	return resolveSettings(saved, {}).twoFactorEnabled;
+	const { twoFactorEnabled, twoFactorEmailOtpEnabled, twoFactorPolicy } = resolveSettings(saved, {});
+	return { twoFactorEnabled, twoFactorEmailOtpEnabled, twoFactorPolicy };
 }
 
 /** Whether the username plugin is on (public handle + username sign-in). Default true. */

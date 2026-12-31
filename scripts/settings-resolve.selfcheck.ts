@@ -278,4 +278,19 @@ equal(resolveSettings({ accountMenuOnSitePages: "1" }, {}).accountMenuOnSitePage
 	equal(off.turnstileSiteKey, undefined);
 	equal(off.turnstileSecretKey, undefined);
 }
+{
+	equal(resolveSettings({}, {}).twoFactorPolicy, "off");
+	equal(resolveSettings({ twoFactorEnabled: true }, {}).twoFactorPolicy, "optional");
+	equal(resolveSettings({ twoFactorEnabled: true, twoFactorPolicy: "off" }, {}).twoFactorEnabled, false);
+	equal(resolveSettings({ twoFactorEnabled: false, twoFactorPolicy: "required-admins" }, {}).twoFactorEnabled, true);
+	equal(resolveSettings({ twoFactorPolicy: "unknown", twoFactorEnabled: true }, {}).twoFactorPolicy, "optional");
+}
+
+{
+	equal(resolveSettings({ emailOtpEnabled: true, twoFactorEnabled: true }, {}).twoFactorEmailOtpEnabled, false);
+	equal(resolveSettings({ twoFactorEmailOtpEnabled: true }, {}).twoFactorEmailOtpEnabled, false);
+	equal(resolveSettings({ twoFactorEmailOtpEnabled: true, twoFactorPolicy: "optional" }, {}).twoFactorEmailOtpEnabled, true);
+	equal(resolveSettings({ twoFactorEmailOtpEnabled: true, twoFactorPolicy: "required-admins" }, {}).twoFactorEmailOtpEnabled, true);
+}
+
 console.log("settings-resolve self-check: all cases passed");

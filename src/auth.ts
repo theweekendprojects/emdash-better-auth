@@ -6,10 +6,13 @@
  * so a Better-Auth account IS an EmDash user.
  */
 
+import { allowsAdminTwoFactorAction } from "./admin-two-factor-policy.js";
+import { adminTwoFactor, hasVerifiedAuthenticator, isTwoFactorAdministrator } from "./admin-two-factor.js";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins";
+import type { OTPOptions } from "better-auth/plugins/two-factor";
 import { admin } from "better-auth/plugins";
 import { organization } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins";
@@ -51,6 +54,7 @@ import { buildOrganizationPluginOptions } from "./organization-options.js";
 export interface EmailPipeline {
 	send(message: { to: string; subject: string; text: string; html?: string }, source: string): Promise<void>;
 	isConfigured?(): Promise<boolean>;
+	isAvailable?(): boolean;
 }
 
 /**
@@ -142,6 +146,8 @@ export interface BetterAuthOptions {
 	 * is registered and users can enroll in TOTP 2FA.
 	 */
 	twoFactorEnabled?: boolean;
+	twoFactorEmailOtpEnabled?: boolean;
+	requireAdminTwoFactor?: boolean;
 	/**
 	 * Whether the username plugin is enabled. Default true (usernames have
 	 * always shipped). When false, no public handle / username sign-in: the UI
@@ -470,6 +476,19 @@ export function createBetterAuth(
 	options: BetterAuthOptions,
 ) {
 	const emailPipeline = options.email || null;
+	const otpOptions: OTPOptions | undefined = options.twoFactorEmailOtpEnabled && emailPipeline
+		? {
+			storeOTP: "hashed",
+			async sendOTP({ user, otp }) {
+				if (!user.emailVerified || (options.requireAdminTwoFactor && await isTwoFactorAdministrator(db, user))) return;
+				await emailPipeline.send({
+					to: user.email,
+					subject: "Your two-factor authentication code",
+					text: `Your two-factor authentication code is ${otp}. It expires in 3 minutes.`,
+				}, "system");
+			},
+		}
+		: undefined;
 
 	// Verification behavior — admin-configurable, defaulting to the mandatory
 	// (bot-blocking) posture when unset.
@@ -549,6 +568,20 @@ export function createBetterAuth(
 		databaseHooks: {
 			session: {
 				create: {
+					before: async (session, ctx) => {
+						if (!options.twoFactorEnabled ||
+							(ctx?.path !== "/sign-in/email-otp" && ctx?.path !== "/magic-link/verify")) return;
+						const user = await ctx.context.internalAdapter.findUserById(session.userId) as
+							| { id: string; role?: unknown; twoFactorEnabled?: boolean }
+							| null;
+						if (user?.twoFactorEnabled && !(await hasVerifiedAuthenticator(storage, user.id)) &&
+							!(options.requireAdminTwoFactor && await isTwoFactorAdministrator(db, user))) {
+							throw new APIError("FORBIDDEN", {
+								code: "PASSWORD_REQUIRED_FOR_EMAIL_SECOND_FACTOR",
+								message: "Sign in with your password to use email as your second factor.",
+							});
+						}
+					},
 					// Keep the newest `maxSessionsPerUser` sessions per user (setting; 0 = off). Better Auth lists at most 100
 					// sessions in no useful order, so an account with more never saw its newest ones, and
 					// old sessions are an attack surface nobody reviews.
@@ -851,7 +884,12 @@ export function createBetterAuth(
 		// so we keep Better-Auth's native field names (no column mapping) and
 		// just point each model at its own storage collection via modelName.
 		account: { modelName: "account" },
-		session: { modelName: "session" },
+		session: {
+		modelName: "session",
+		additionalFields: {
+			adminTwoFactorVerified: { type: "boolean", required: false, input: false },
+		},
+	},
 		verification: { modelName: "verification" },
 		// The `username` plugin adds `username`/`displayUsername` to the USER
 		// model (there is no separate "username" model). EmDash's users table
@@ -869,6 +907,37 @@ export function createBetterAuth(
 		// reach the plugin. Remove when Better Auth compares against the target user.
 		hooks: {
 			before: createAuthMiddleware(async (ctx) => {
+				if (options.requireAdminTwoFactor && ctx.path !== "/get-session" && ctx.path !== "/sign-out") {
+					const current = await getSessionFromCtx(ctx);
+					if (current && await isTwoFactorAdministrator(db, current.user)) {
+						const enrolled = await hasVerifiedAuthenticator(storage, current.user.id);
+						if (!allowsAdminTwoFactorAction(!enrolled, enrolled && current.session.adminTwoFactorVerified === true, ctx.path)) {
+							throw new APIError("FORBIDDEN", {
+								code: "ADMIN_TWO_FACTOR_REQUIRED",
+								message: "Verify two-factor authentication before continuing.",
+							});
+						}
+					}
+				}
+				if (options.twoFactorEmailOtpEnabled && (ctx.path === "/two-factor/send-otp" || ctx.path === "/two-factor/verify-otp") &&
+					await getSessionFromCtx(ctx)) {
+					throw new APIError("FORBIDDEN", {
+						code: "PENDING_SIGN_IN_REQUIRED",
+						message: "Email second-factor codes are available during a pending sign-in.",
+					});
+				}
+				if (ctx.path === "/two-factor/enable" && ctx.body?.method === "otp") {
+					const current = await getSessionFromCtx(ctx);
+					const accounts = current ? await ctx.context.internalAdapter.findAccounts(current.user.id) : [];
+					if (!otpOptions || emailPipeline?.isAvailable?.() === false || !current?.user.emailVerified ||
+						!accounts.some((account) => account.providerId === "credential") ||
+						(options.requireAdminTwoFactor && await isTwoFactorAdministrator(db, current.user))) {
+						throw new APIError("FORBIDDEN", {
+							code: "EMAIL_SECOND_FACTOR_UNAVAILABLE",
+							message: "Email as a second factor requires a password, verified email, and a working email provider.",
+						});
+					}
+				}
 				if (ctx.path !== "/admin/update-user") return;
 				const body = ctx.body as { userId?: unknown; data?: Record<string, unknown> } | undefined;
 				const next = body?.data?.username;
@@ -882,7 +951,9 @@ export function createBetterAuth(
 		},
 		plugins: [
 			...buildStripePlugins(options, db),
-			...(options.twoFactorEnabled ? [twoFactor()] : []),
+			...(options.twoFactorEnabled
+				? [options.requireAdminTwoFactor ? adminTwoFactor(db, storage, otpOptions) : twoFactor({ otpOptions })]
+				: []),
 			// Admin plugin: user management (create/ban/impersonate/list, string
 			// role). It OWNS the user fields role/banned/banReason/banExpires
 			// (we don't declare them as additionalFields); the adapter routes

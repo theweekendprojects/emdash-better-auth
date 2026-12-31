@@ -111,6 +111,7 @@ export interface AccountViewProps {
 	 * `twoFactor` plugin when the flag is on. Defaults to false.
 	 */
 	twoFactorEnabled?: boolean;
+	twoFactorEmailOtpEnabled?: boolean;
 	/** Username sign-in / public handles on (mirrors `usernameEnabled`). Default true. */
 	usernameEnabled?: boolean;
 	/**
@@ -194,6 +195,7 @@ export default function AccountView({
 	tagline = "",
 	logoUrl = null,
 	twoFactorEnabled = false,
+	twoFactorEmailOtpEnabled = false,
 	usernameEnabled = true,
 	orgEnabled = false,
 	organizationRoleLabels,
@@ -276,7 +278,7 @@ export default function AccountView({
 						themePlugin({ useTheme }),
 						...(usernameEnabled ? [usernamePlugin({ displayUsername: false, isUsernameAvailable: true })] : []),
 						...(twoFactorEnabled
-							? [twoFactorPlugin({ enrollmentMethods: ["totp"] })]
+							? [twoFactorPlugin({ enrollmentMethods: twoFactorEmailOtpEnabled ? ["totp", "otp"] : ["totp"] })]
 							: []),
 						// Adds the "Organizations" tab to Settings (list orgs + pending
 						// invitations + create). Only when org is on.
