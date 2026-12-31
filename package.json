@@ -175,8 +175,8 @@
     "typescript": "^5.7.0"
   },
   "dependencies": {
-    "@better-auth-ui/heroui": "~1.7.34",
-    "@better-auth-ui/react": "~1.7.34",
+    "@better-auth-ui/heroui": "~1.7.36",
+    "@better-auth-ui/react": "~1.7.36",
     "@better-auth/api-key": "~1.7.32",
     "@better-auth/kysely-adapter": "~1.7.32",
     "@better-auth/oauth-provider": "~1.7.32",
