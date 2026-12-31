@@ -19,7 +19,10 @@ jobs:
           steps.meta.outputs.update-type == 'version-update:semver-patch' ||
           (steps.meta.outputs.update-type == 'version-update:semver-minor' &&
            steps.meta.outputs.dependency-type == 'direct:development')
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          # Enabling auto-merge fails when the required checks already passed ("clean"/"unstable" status);
+          # then the PR can merge right away, so merge it directly.
+          gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
