@@ -265,6 +265,22 @@ https://<your-domain>/api/auth/callback/<provider>
 in `settings.ts` and the `SocialProviderId` union in `auth.ts`; keys, env
 fallbacks, admin card, and callback URL all derive from that.
 
+### Administrator two-factor authentication
+
+In Better Auth settings, enable **Two-factor authentication** to offer optional TOTP.
+Turn on **Require an authenticator for administrators** to require it on Better Auth
+administrator sign-ins. Administrators can keep using password, Google, or passwordless
+sign-in. On first sign-in, they set up an authenticator and save their backup codes before
+the plugin establishes their EmDash session. Each later sign-in requires an authenticator
+code or a single-use backup code.
+
+Administrators who lose their device can use a backup code. Keep a working native EmDash
+passkey available for recovery and test it before enabling this policy. The policy applies
+when Better Auth establishes a new administrator session. Existing EmDash administrator
+sessions remain valid until they expire or the administrator signs out. Turning off the requirement
+keeps enrolled users' TOTP and backup codes. Turning two-factor authentication off
+suspends the challenges and keeps the enrollment data.
+
 ## Email
 
 Better Auth doesn't send email; it hands the plugin a link, which goes out

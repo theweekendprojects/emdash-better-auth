@@ -53,6 +53,7 @@ import {
 	providerClientIdKey,
 	providerClientSecretKey,
 	readKvSettings,
+	resolveSettings,
 	writeKvSettings,
 } from "./settings.js";
 import { operatorPathsFor } from "./operator-console.js";
@@ -63,6 +64,7 @@ export const SETTINGS_PLUGIN_VERSION = "0.16.0";
 
 /** Block Kit form submit action ids. */
 const SAVE_ACTION_ID = "save_auth";
+const REQUIRE_ADMIN_TWO_FACTOR_FIELD = "requireAdminTwoFactor";
 /** Adds the `access` field (public / members / premium) to every collection that has pages. */
 const ADD_ACCESS_FIELD_ACTION_ID = "add_access_field";
 /** One save action per social provider form, e.g. `save_social:google`. */
@@ -208,7 +210,15 @@ function buildSettingsPage(
 					label: "Enable two-factor authentication (TOTP)",
 					description:
 						"Allow users to enable TOTP 2FA via their account settings. When enabled, users can enroll with an authenticator app and use backup codes for recovery.",
-					initial_value: flagValue(saved, SETTINGS_KEYS.twoFactorEnabled),
+					initial_value: resolveSettings(saved, {}).twoFactorEnabled,
+				},
+				{
+					type: "toggle",
+					action_id: REQUIRE_ADMIN_TWO_FACTOR_FIELD,
+					label: "Require an authenticator for administrators",
+					description: "Administrators must enroll and verify an authenticator or use a backup code. Turning this policy off preserves their enrollment.",
+					initial_value: resolveSettings(saved, {}).twoFactorPolicy === "required-admins",
+					condition: cond(SETTINGS_KEYS.twoFactorEnabled),
 				},
 				{
 					type: "toggle",
@@ -805,7 +815,15 @@ export function createPlugin() {
 						interaction.action_id.startsWith("save_social:");
 
 					if (isCoreSave || isSocialSave) {
-						const rejected = await writeKvSettings(routeCtx.kv, interaction.values ?? {});
+						const values = { ...interaction.values };
+						if (isCoreSave && SETTINGS_KEYS.twoFactorEnabled in values) {
+							const enabled = flagValue(values, SETTINGS_KEYS.twoFactorEnabled);
+							const requireAdmins = values[REQUIRE_ADMIN_TWO_FACTOR_FIELD] === true;
+							values[SETTINGS_KEYS.twoFactorPolicy] = enabled
+								? (requireAdmins ? "required-admins" : "optional")
+								: "off";
+						}
+						const rejected = await writeKvSettings(routeCtx.kv, values);
 						const saved = await readKvSettings(routeCtx.kv);
 						if (rejected.length > 0) {
 							return buildSettingsPage(saved, {

@@ -6,8 +6,10 @@
  * so a Better-Auth account IS an EmDash user.
  */
 
+import { allowsAdminTwoFactorAction } from "./admin-two-factor-policy.js";
+import { adminTwoFactor, isTwoFactorAdministrator } from "./admin-two-factor.js";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins";
 import { admin } from "better-auth/plugins";
@@ -142,6 +144,7 @@ export interface BetterAuthOptions {
 	 * is registered and users can enroll in TOTP 2FA.
 	 */
 	twoFactorEnabled?: boolean;
+	requireAdminTwoFactor?: boolean;
 	/**
 	 * Whether the username plugin is enabled. Default true (usernames have
 	 * always shipped). When false, no public handle / username sign-in: the UI
@@ -851,7 +854,12 @@ export function createBetterAuth(
 		// so we keep Better-Auth's native field names (no column mapping) and
 		// just point each model at its own storage collection via modelName.
 		account: { modelName: "account" },
-		session: { modelName: "session" },
+		session: {
+		modelName: "session",
+		additionalFields: {
+			adminTwoFactorVerified: { type: "boolean", required: false, input: false },
+		},
+	},
 		verification: { modelName: "verification" },
 		// The `username` plugin adds `username`/`displayUsername` to the USER
 		// model (there is no separate "username" model). EmDash's users table
@@ -869,6 +877,18 @@ export function createBetterAuth(
 		// reach the plugin. Remove when Better Auth compares against the target user.
 		hooks: {
 			before: createAuthMiddleware(async (ctx) => {
+				if (options.requireAdminTwoFactor && ctx.path !== "/get-session" && ctx.path !== "/sign-out") {
+					const current = await getSessionFromCtx(ctx);
+					if (current && await isTwoFactorAdministrator(db, current.user)) {
+						const enrolled = current.user.twoFactorEnabled === true;
+						if (!allowsAdminTwoFactorAction(!enrolled, enrolled && current.session.adminTwoFactorVerified === true, ctx.path)) {
+							throw new APIError("FORBIDDEN", {
+								code: "ADMIN_TWO_FACTOR_REQUIRED",
+								message: "Verify two-factor authentication before continuing.",
+							});
+						}
+					}
+				}
 				if (ctx.path !== "/admin/update-user") return;
 				const body = ctx.body as { userId?: unknown; data?: Record<string, unknown> } | undefined;
 				const next = body?.data?.username;
@@ -882,7 +902,9 @@ export function createBetterAuth(
 		},
 		plugins: [
 			...buildStripePlugins(options, db),
-			...(options.twoFactorEnabled ? [twoFactor()] : []),
+			...(options.twoFactorEnabled
+				? [options.requireAdminTwoFactor ? adminTwoFactor(db) : twoFactor()]
+				: []),
 			// Admin plugin: user management (create/ban/impersonate/list, string
 			// role). It OWNS the user fields role/banned/banReason/banExpires
 			// (we don't declare them as additionalFields); the adapter routes

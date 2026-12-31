@@ -88,6 +88,10 @@
       "import": "./src/pages/auth.astro",
       "default": "./src/pages/auth.astro"
     },
+    "./pages/admin-two-factor": {
+      "import": "./src/pages/admin-two-factor.astro",
+      "default": "./src/pages/admin-two-factor.astro"
+    },
     "./pages/login": {
       "import": "./src/pages/login.astro",
       "default": "./src/pages/login.astro"

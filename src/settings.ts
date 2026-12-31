@@ -91,6 +91,7 @@ export const SETTINGS_KEYS = {
 	baseUrl: "baseUrl",
 	betterAuthSecret: "betterAuthSecret",
 	twoFactorEnabled: "twoFactorEnabled",
+	twoFactorPolicy: "twoFactorPolicy",
 	usernameEnabled: "usernameEnabled",
 	apiKeyEnabled: "apiKeyEnabled",
 	passkeyEnabled: "passkeyEnabled",
@@ -234,6 +235,7 @@ const SECRET_KEYS: readonly string[] = [
 
 /** Plain-text setting keys. */
 const TEXT_KEYS: readonly string[] = [
+	SETTINGS_KEYS.twoFactorPolicy,
 	SETTINGS_KEYS.baseUrl,
 	SETTINGS_KEYS.accentColor,
 	SETTINGS_KEYS.authPanelImageUrl,
@@ -437,6 +439,8 @@ export interface GenericOAuthProviderConfig {
 }
 
 /** Resolved, typed Better Auth configuration after merging all sources. */
+export type TwoFactorPolicy = "off" | "optional" | "required-admins";
+
 export interface ResolvedAuthSettings {
 	/** New accounts can be created (sign-up, social, magic link, ...). Default true. */
 	signUpEnabled: boolean;
@@ -444,6 +448,7 @@ export interface ResolvedAuthSettings {
 	sendOnSignIn: boolean;
 	autoSignInAfterVerification: boolean;
 	twoFactorEnabled: boolean;
+	twoFactorPolicy: TwoFactorPolicy;
 	/** Username plugin (public handle, username sign-in) enabled. Default true. */
 	usernameEnabled: boolean;
 	/** API key plugin enabled. */
@@ -652,10 +657,18 @@ export function resolveSettings(
 		saved[SETTINGS_KEYS.autoSignInAfterVerification],
 		SETTINGS_DEFAULTS.autoSignInAfterVerification,
 	);
-	const twoFactorEnabled = coerceBool(
+	const savedTwoFactorPolicy = saved[SETTINGS_KEYS.twoFactorPolicy];
+	const legacyTwoFactorEnabled = coerceBool(
 		saved[SETTINGS_KEYS.twoFactorEnabled],
 		SETTINGS_DEFAULTS.twoFactorEnabled,
 	);
+	const fallbackTwoFactorPolicy = legacyTwoFactorEnabled ? "optional" : "off";
+	const twoFactorPolicy: TwoFactorPolicy =
+		savedTwoFactorPolicy === "off" ||
+		savedTwoFactorPolicy === "optional" ||
+		savedTwoFactorPolicy === "required-admins"
+			? savedTwoFactorPolicy
+			: fallbackTwoFactorPolicy;
 	const usernameEnabled = coerceBool(
 		saved[SETTINGS_KEYS.usernameEnabled],
 		SETTINGS_DEFAULTS.usernameEnabled,
@@ -827,7 +840,8 @@ export function resolveSettings(
 		requireEmailVerification,
 		sendOnSignIn,
 		autoSignInAfterVerification,
-		twoFactorEnabled,
+		twoFactorEnabled: twoFactorPolicy !== "off",
+		twoFactorPolicy,
 		usernameEnabled,
 		apiKeyEnabled,
 		passkeyEnabled,

@@ -268,6 +268,10 @@ export function betterAuthProvider(options: BetterAuthProviderOptions = {}): Aut
 				entrypoint: `${PACKAGE_NAME}/pages/auth`,
 			},
 			{
+				pattern: "/auth/admin-two-factor",
+				entrypoint: `${PACKAGE_NAME}/pages/admin-two-factor`,
+			},
+			{
 				pattern: "/login",
 				entrypoint: `${PACKAGE_NAME}/pages/login`,
 			},

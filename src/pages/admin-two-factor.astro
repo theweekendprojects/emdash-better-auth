@@ -1,0 +1,91 @@
+---
+import { needsAdminTwoFactorEnrollment } from "../route.ts";
+
+export const prerender = false;
+if (!(await needsAdminTwoFactorEnrollment(Astro))) return Astro.redirect("/auth/sign-in");
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Set up administrator two-factor authentication</title>
+	</head>
+	<body>
+		<main>
+			<h1>Set up administrator two-factor authentication</h1>
+			<form id="setup">
+				<label>Current password, if you use one <input name="password" type="password" autocomplete="current-password" /></label>
+				<button>Set up authenticator</button>
+			</form>
+			<section id="details" hidden>
+				<p>Open this link in your authenticator app or enter the setup key manually.</p>
+				<p><a id="setup-link">Open authenticator</a></p>
+				<p>Setup key <code id="setup-key"></code></p>
+				<p>Save these single-use backup codes somewhere secure.</p>
+				<pre id="backup-codes"></pre>
+				<form id="verify">
+					<label>Authenticator code <input name="code" required inputmode="numeric" autocomplete="one-time-code" /></label>
+					<button>Verify and continue</button>
+				</form>
+			</section>
+			<p id="message" role="status"></p>
+			<form id="cancel"><button>Sign out</button></form>
+		</main>
+		<script>
+			const setup = document.querySelector<HTMLFormElement>("#setup")!;
+			const verify = document.querySelector<HTMLFormElement>("#verify")!;
+			const cancel = document.querySelector<HTMLFormElement>("#cancel")!;
+			const message = document.querySelector<HTMLElement>("#message")!;
+
+			async function post(path: string, body: object) {
+				const response = await fetch(`/api/auth/${path}`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(body),
+				});
+				const result = await response.json();
+				if (!response.ok) throw new Error(result.message || "The request failed. Try again.");
+				return result;
+			}
+
+			function submit(form: HTMLFormElement, action: (values: FormData) => Promise<void>) {
+				form.addEventListener("submit", async (event) => {
+					event.preventDefault();
+					const button = form.querySelector("button")!;
+					button.disabled = true;
+					message.textContent = "";
+					try {
+						await action(new FormData(form));
+					} catch (error) {
+						message.textContent = error instanceof Error ? error.message : "The request failed.";
+					} finally {
+						button.disabled = false;
+					}
+				});
+			}
+
+			submit(setup, async (values) => {
+				const password = values.get("password");
+				const { totpURI, backupCodes } = await post("two-factor/enable", password ? { password } : {});
+				const uri = new URL(totpURI);
+				document.querySelector<HTMLAnchorElement>("#setup-link")!.href = uri.href;
+				document.querySelector("#setup-key")!.textContent = uri.searchParams.get("secret");
+				document.querySelector("#backup-codes")!.textContent = backupCodes.join("\n");
+				document.querySelector<HTMLElement>("#details")!.hidden = false;
+				setup.reset();
+				setup.hidden = true;
+			});
+
+			submit(verify, async (values) => {
+				await post("two-factor/verify-totp", { code: values.get("code") });
+				location.assign("/_emdash/admin/");
+			});
+
+			submit(cancel, async () => {
+				await post("sign-out", {});
+				location.assign("/auth/sign-in");
+			});
+		</script>
+	</body>
+</html>

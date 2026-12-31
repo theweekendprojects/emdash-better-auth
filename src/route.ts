@@ -1,3 +1,4 @@
+import { adminSessionDecision } from "./admin-two-factor-policy.js";
 /**
  * Better-Auth catch-all Astro route for EmDash.
  *
@@ -25,6 +26,7 @@ import { env } from "cloudflare:workers";
 import { getPluginSettings } from "emdash";
 import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
+import { isTwoFactorAdministrator } from "./admin-two-factor.js";
 import { createBetterAuth } from "./auth.js";
 import serverExtensionModule from "emdash-better-auth/server-extension";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
@@ -40,6 +42,22 @@ import type { BetterAuthStorage } from "./emdash-adapter.js";
 import { PLAN_DEFINITIONS } from "./billing-plans.js";
 
 export const prerender = false;
+
+interface PolicySession {
+	user: Record<string, unknown> & { id: string; twoFactorEnabled?: boolean };
+	session: Record<string, unknown> & { id: string; adminTwoFactorVerified?: boolean };
+}
+
+
+export async function needsAdminTwoFactorEnrollment(Astro: AstroGlobal): Promise<boolean> {
+	return withEmDashRuntime(async (runtime) => {
+		const { auth, authOptions } = await createAuthForRequest(Astro.request, Astro.site, runtime);
+		if (!authOptions.requireAdminTwoFactor) return false;
+		const current = await auth.api.getSession({ headers: Astro.request.headers }) as PolicySession | null;
+		return !!current && !current.user.twoFactorEnabled &&
+			await isTwoFactorAdministrator(runtime.db, current.user);
+	});
+}
 
 /** Endpoints whose success should establish an EmDash session. */
 const SESSION_ESTABLISHING = [
@@ -306,6 +324,7 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		// Two-factor authentication is a feature flag; only enable when
 		// the admin has opted in via settings.
 		twoFactorEnabled: settings.twoFactorEnabled,
+		requireAdminTwoFactor: settings.twoFactorPolicy === "required-admins",
 		usernameEnabled: settings.usernameEnabled,
 		// API key + passkey feature flags, same opt-in pattern as 2FA.
 		apiKeyEnabled: settings.apiKeyEnabled,
@@ -378,7 +397,18 @@ const handler: APIRoute = async ({ request, session, site }) => {
 	try {
 		return await withEmDashRuntime(async (runtime) => {
 			const { auth, authOptions } = await createAuthForRequest(request, site, runtime);
-			const response = await auth.handler(request);
+			// A remembered device from the optional policy cannot satisfy a required
+			// administrator session. The policy uses a fresh authenticator challenge.
+			const headers = new Headers(request.headers);
+			if (authOptions.requireAdminTwoFactor) {
+				const cookie = headers.get("cookie");
+				if (cookie) {
+					headers.set("cookie", cookie.split(";").filter((entry) =>
+						!/^\s*(?:__Secure-)?better-auth\.trust_device=/.test(entry)
+					).join(";"));
+				}
+			}
+			const response = await auth.handler(authOptions.requireAdminTwoFactor ? new Request(request, { headers }) : request);
 
 			// A session was just created iff Better Auth set its session-token
 			// cookie on this response. This is the path-INDEPENDENT signal: it
@@ -392,15 +422,53 @@ const handler: APIRoute = async ({ request, session, site }) => {
 			const responseSetSessionCookie =
 				!!setCookie && /better-auth\.session_token=/.test(setCookie);
 
+			if (authOptions.requireAdminTwoFactor && session && response.headers.getSetCookie().some(
+				(cookie) => /^(?:__Secure-)?better-auth\.two_factor=[^;]/.test(cookie)
+			)) {
+				session.destroy();
+			}
+			let bridged = false;
 			// Bridge a successful auth into EmDash's own Astro session.
-			if (session && (isSessionEstablishing || responseSetSessionCookie) && response.ok) {
+			const redirectResponse = response.status === 302 || response.status === 303;
+			if (session && (isSessionEstablishing || responseSetSessionCookie) &&
+				(response.ok || (authOptions.requireAdminTwoFactor && redirectResponse))) {
 				try {
-					const headers = new Headers();
-					if (setCookie) headers.set("cookie", setCookie);
-					const result = await auth.api.getSession({ headers });
-					const user = result?.user as { id: string } | undefined;
-					const userId = user?.id;
-					if (userId) await session.set("user", { id: userId });
+					const headers = new Headers(request.headers);
+					const returnedCookies = response.headers.getSetCookie();
+					const sessionCookie = returnedCookies.reverse().find((cookie) =>
+						/^(?:__Secure-)?better-auth\.session_token=/.test(cookie)
+					);
+					if (sessionCookie) headers.set("cookie", sessionCookie.split(";", 1)[0]);
+					const result = await auth.api.getSession({ headers }) as PolicySession | null;
+					const userId = result?.user?.id;
+					if (result && userId) {
+						const required = authOptions.requireAdminTwoFactor &&
+							await isTwoFactorAdministrator(runtime.db, result.user);
+						const decision = adminSessionDecision(required, result.user.twoFactorEnabled === true,
+							result.session.adminTwoFactorVerified === true, path);
+						if (decision === "mark-and-bridge") {
+							const context = await auth.$context;
+							const updated = await context.adapter.update({
+								model: "session",
+								where: [{ field: "id", value: result.session.id }],
+								update: { adminTwoFactorVerified: true },
+							});
+							if (!updated) return new Response("Session expired", { status: 401 });
+						} else if (decision === "enroll" || decision === "deny") {
+							session.destroy();
+							const responseHeaders = new Headers(response.headers);
+							if (decision === "enroll") {
+								responseHeaders.set("x-better-auth-enrollment", "required");
+							}
+							if (response.status >= 300 && response.status < 400) {
+								responseHeaders.set("Location", decision === "enroll" ? "/auth/admin-two-factor" : "/auth/sign-in");
+								return new Response(null, { status: 303, headers: responseHeaders });
+							}
+							return new Response(response.body, { status: response.status, headers: responseHeaders });
+						}
+						await session.set("user", { id: userId });
+						bridged = true;
+					}
 				} catch (err) {
 					console.error("[better-auth] session bridge failed:", err);
 				}
@@ -427,9 +495,12 @@ const handler: APIRoute = async ({ request, session, site }) => {
 						const remaining = await auth.api.listDeviceSessions({
 							headers: request.headers,
 						});
-						const next = Array.isArray(remaining) ? remaining[0] : undefined;
+						const next = (Array.isArray(remaining) ? remaining[0] : undefined) as PolicySession | undefined;
 						const nextUserId = next?.user?.id;
-						if (nextUserId) {
+						const nextNeedsFactor = next && authOptions.requireAdminTwoFactor &&
+							await isTwoFactorAdministrator(runtime.db, next.user) &&
+							(!next.user.twoFactorEnabled || next.session.adminTwoFactorVerified !== true);
+						if (nextUserId && !nextNeedsFactor) {
 							await session.set("user", { id: nextUserId });
 							rebridgedOnSignOut = true;
 						}
@@ -470,10 +541,7 @@ const handler: APIRoute = async ({ request, session, site }) => {
 			const cleared = session && isSessionClearing && response.ok && !rebridgedOnSignOut;
 			const established =
 				(rebridgedOnSignOut && session && isSessionClearing && response.ok) ||
-				(!cleared &&
-					session &&
-					(isSessionEstablishing || responseSetSessionCookie) &&
-					response.ok);
+				(!cleared && bridged);
 			if (established || cleared) {
 				const hint = established
 					? "ba_logged_in=1; Path=/; Max-Age=604800; Secure; SameSite=Lax"
@@ -527,10 +595,13 @@ export async function rebridgeSession(Astro: AstroGlobal): Promise<Response | nu
 	}
 	try {
 		const userId = await withEmDashRuntime(async (runtime) => {
-			const { auth } = await createAuthForRequest(Astro.request, Astro.site, runtime);
-			const result = await auth.api.getSession({ headers: Astro.request.headers });
-			const user = result?.user as { id: string } | undefined;
-			return user?.id;
+			const { auth, authOptions } = await createAuthForRequest(Astro.request, Astro.site, runtime);
+			const result = await auth.api.getSession({ headers: Astro.request.headers }) as PolicySession | null;
+			if (result && authOptions.requireAdminTwoFactor &&
+				await isTwoFactorAdministrator(runtime.db, result.user) &&
+				(!result.user.twoFactorEnabled ||
+					result.session.adminTwoFactorVerified !== true)) return undefined;
+			return result?.user.id;
 		});
 		if (!userId) return null;
 		Astro.session.set("user", { id: userId });
@@ -562,9 +633,13 @@ export async function getAuthSession(
 ): Promise<{ user: Record<string, unknown>; session: Record<string, unknown> } | null> {
 	try {
 		return await withEmDashRuntime(async (runtime) => {
-			const { auth } = await createAuthForRequest(Astro.request, Astro.site, runtime);
-			const result = await auth.api.getSession({ headers: Astro.request.headers });
+			const { auth, authOptions } = await createAuthForRequest(Astro.request, Astro.site, runtime);
+			const result = await auth.api.getSession({ headers: Astro.request.headers }) as PolicySession | null;
 			if (!result?.user || !result.session) return null;
+			if (authOptions.requireAdminTwoFactor &&
+				await isTwoFactorAdministrator(runtime.db, result.user) &&
+				(!result.user.twoFactorEnabled ||
+					result.session.adminTwoFactorVerified !== true)) return null;
 			return {
 				user: result.user as Record<string, unknown>,
 				session: result.session as Record<string, unknown>,
@@ -584,6 +659,7 @@ export async function requireUser(Astro: AstroGlobal): Promise<Response | null> 
 	if (Astro.locals.user) return null;
 	const healed = await rebridgeSession(Astro);
 	if (healed) return healed;
+	if (await needsAdminTwoFactorEnrollment(Astro)) return Astro.redirect("/auth/admin-two-factor");
 	const clean = new URL(Astro.url);
 	clean.searchParams.delete(REBRIDGE_PARAM);
 	return Astro.redirect(`/auth/sign-in?redirect=${encodeURIComponent(clean.href)}`);
