@@ -1,0 +1,21 @@
+# zizmor: static security analysis of the GitHub Actions workflows in this repo.
+# Findings go to the Security tab (code scanning) and show on PRs; the job itself does not fail on findings.
+# Matters here because the publish workflow can push to npm (trusted publishing).
+name: zizmor
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {}
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write # upload SARIF to code scanning
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
