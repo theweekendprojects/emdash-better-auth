@@ -1,7 +1,7 @@
 name: CI
 
-# Runs the plugin's self-checks on every push and PR — including the ones
-# Dependabot opens. The key gate for a dependency bump is the Better Auth UI
+# Runs the same `pnpm test` command contributors use on every push and PR,
+# including Dependabot PRs. The key gate for a dependency bump is the Better Auth UI
 # source patch (scripts/ui-patches.selfcheck.ts): it loads the *installed*
 # @better-auth-ui/heroui build and fails here if ORG_PROFILE_RESET no longer
 # matches, so a bump that breaks the regex patch is caught in the PR instead of
@@ -24,12 +24,14 @@ jobs:
   selfcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Uses the pnpm version from package.json "packageManager".
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # >= 22.18 for native TypeScript execution of the .selfcheck.ts files.
           node-version: "22"
@@ -40,8 +42,5 @@ jobs:
         # Dependabot PR updates both, so the install stays reproducible.
         run: pnpm install --frozen-lockfile
 
-      - name: tsc-compiled self-checks
-        run: pnpm run selfcheck
-
-      - name: native self-checks (incl. Better Auth UI patch vs installed build)
-        run: pnpm run selfcheck:native
+      - name: Test (compiled and native self-checks)
+        run: pnpm test
