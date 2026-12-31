@@ -128,6 +128,10 @@
       "import": "./src/pages/organization/index.astro",
       "default": "./src/pages/organization/index.astro"
     },
+    "./organization-profile": {
+      "import": "./src/organization-profile-entry.ts",
+      "default": "./src/organization-profile-entry.ts"
+    },
     "./ui-plugins": {
       "import": "./src/ui-plugins.ts",
       "default": "./src/ui-plugins.ts"

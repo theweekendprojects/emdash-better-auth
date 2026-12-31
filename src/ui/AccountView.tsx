@@ -118,6 +118,8 @@ export interface AccountViewProps {
 	 * user's orgs + pending invitations, create new ones). Defaults to false.
 	 */
 	orgEnabled?: boolean;
+	/** Custom organization role display names (from {@link OrganizationProfileFactory}). */
+	organizationRoleLabels?: Record<string, string>;
 	/**
 	 * Whether the API key plugin is enabled (mirrors `apiKeyEnabled`). When true,
 	 * the API key UI plugin adds an "API Keys" card to the Security tab (create,
@@ -190,6 +192,7 @@ export default function AccountView({
 	twoFactorEnabled = false,
 	usernameEnabled = true,
 	orgEnabled = false,
+	organizationRoleLabels,
 	apiKeyEnabled = false,
 	passkeyEnabled = false,
 	billingEnabled = false,
@@ -268,7 +271,14 @@ export default function AccountView({
 							: []),
 						// Adds the "Organizations" tab to Settings (list orgs + pending
 						// invitations + create). Only when org is on.
-						...(orgEnabled ? [organizationPlugin(teamsEnabled ? { teams: { enabled: true } } : {})] : []),
+						...(orgEnabled
+							? [
+									organizationPlugin({
+										...(teamsEnabled ? { teams: { enabled: true } } : {}),
+										...(organizationRoleLabels ? { roles: organizationRoleLabels } : {}),
+									}),
+								]
+							: []),
 						// Adds the "Passkeys" card to the Security tab (register /
 						// rename / delete device passkeys). Only when the flag is on,
 						// matching the backend `passkey()` plugin.
