@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@better-auth-ui/heroui':
-        specifier: ~1.7.34
-        version: 1.7.34(7f669c0ef705cd9f1f300d4e98db2359)
+        specifier: ~1.7.36
+        version: 1.7.36(0f9a70ca26ac8da9c6dd1fc993adfa53)
       '@better-auth-ui/react':
-        specifier: ~1.7.34
-        version: 1.7.34(@better-auth-ui/core@1.7.34(5e3083f167b21eabe7d0620e5991d43d))(@better-auth/api-key@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5))(@tanstack/query-core@5.104.1)(@tanstack/react-query@5.104.1(react@19.3.0))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(cn@0.5.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)(zod@4.6.7)
+        specifier: ~1.7.36
+        version: 1.7.36(@better-auth-ui/core@1.7.36(5e3083f167b21eabe7d0620e5991d43d))(@better-auth/api-key@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5))(@tanstack/query-core@5.104.1)(@tanstack/react-query@5.104.1(react@19.3.0))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(cn@0.5.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)(zod@4.6.7)
       '@better-auth/api-key':
         specifier: ~1.7.31
         version: 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))
@@ -97,8 +97,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@better-auth-ui/core':
-        specifier: 1.7.34
-        version: 1.7.34(5e3083f167b21eabe7d0620e5991d43d)
+        specifier: 1.7.36
+        version: 1.7.36(5e3083f167b21eabe7d0620e5991d43d)
       '@tailwindcss/cli':
         specifier: 4.3.3
         version: 4.3.3
@@ -282,6 +282,7 @@ packages:
 
   '@atcute/mst@1.1.1':
     resolution: {integrity: sha512-QWoW69Pg5RWrc0B98Cp5K4UjeXI+2vzBrWmoBUW4nSR51LsamOnG9HsWovcOoCRhnj1ZYAMlnAc5Eh8+gJFoSA==}
+    deprecated: use atcute/repo instead
     peerDependencies:
       '@atcute/cbor': ^2.0.0
       '@atcute/cid': ^2.5.0
@@ -356,8 +357,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@better-auth-ui/core@1.7.34':
-    resolution: {integrity: sha512-ZkEdJV5yircgLY77XlYQA7521udYQZf8pvBIep8n+vj1Nv9ZB3O2TCWMEPQDxJslVEXhFvhJUvw9TgETlA3pNA==}
+  '@better-auth-ui/core@1.7.36':
+    resolution: {integrity: sha512-gIFHQi3wlHNs54z02ek6ZrlO/qvRocUzno4TVpjdRK3zTx75aVaJ4gv+1JomEcL0uJpftAlPxk+6kZ0rbUm61g==}
     peerDependencies:
       '@better-auth/agent-auth': '>=0.6.2'
       '@better-auth/api-key': '>=1.7.0'
@@ -398,8 +399,8 @@ packages:
       autumn-js:
         optional: true
 
-  '@better-auth-ui/heroui@1.7.34':
-    resolution: {integrity: sha512-wARQYEt3YbXuitRTcnbr87NAaFlXmue6OmhoQCRqVyA+/JCqRLFwpDJjQ3coxtwbPTjDDGpSFe8iwMhh6tIn2g==}
+  '@better-auth-ui/heroui@1.7.36':
+    resolution: {integrity: sha512-OOecYpvEx+39evpWePVRp2UewCDYDknfpXPfQoqPUoT3c1JLs0yrViH6ez5up7YJnz4cZ04Xmp+QrSazxKWoEw==}
     peerDependencies:
       '@better-auth-ui/core': '*'
       '@better-auth-ui/react': '*'
@@ -417,8 +418,8 @@ packages:
       react: '>=19.2.6'
       react-dom: '>=19.2.6'
 
-  '@better-auth-ui/react@1.7.34':
-    resolution: {integrity: sha512-jFazxIXsZq6DD3nmHWrCIjBLHqve7KJwDXYQb0gRztUUyor7ObGKWileUt66l+u6LT0cQbhjfAhrToqFCyTHUw==}
+  '@better-auth-ui/react@1.7.36':
+    resolution: {integrity: sha512-iUocW5VFtBZtg6THU8YgsBg6mm56QbOknf+GxvTaxn4TYdUl/3cI4Tb7f0Vga3htyqtH7N0W6riUlcfUPiSv4w==}
     peerDependencies:
       '@better-auth-ui/core': '*'
       '@better-auth/api-key': '>=1.7.0'
@@ -609,12 +610,12 @@ packages:
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
     engines: {node: '>=18'}
 
-  '@clack/core@1.6.0':
-    resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
+  '@clack/core@1.6.1':
+    resolution: {integrity: sha512-/bJEvzXcgWuN0epIL1CEnGArWZFRa4wtLYKwI+yQzt/61sJUA6kpsF+Aj+bRIExVgmPBY5vC7ewMQGjMs+sKUg==}
     engines: {node: '>= 20.12.0'}
 
-  '@clack/prompts@1.9.0':
-    resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
+  '@clack/prompts@1.9.1':
+    resolution: {integrity: sha512-5eV7ldegYWfCsRp0N0Bb0UnK2N8hTZsxb9KfidjIGPHb1Q6boPAV2IIHtytHPltB3DFlmCJ/LtYT6iesjSiaGg==}
     engines: {node: '>= 20.12.0'}
 
   '@cloudflare/kumo@2.19.0':
@@ -3173,8 +3174,8 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
-  libphonenumber-js@1.13.14:
-    resolution: {integrity: sha512-llihgCcx0BFLksecLP+x1J+6JDE1GsXS1RN/LoPF6qcwpeQcnjj0lcvZxY8AzbEpYwyZWPZW/nDuqkqzm3amiw==}
+  libphonenumber-js@1.13.19:
+    resolution: {integrity: sha512-8M4x3urCocM+QsOy5jX4GQkWFBMCBQEw9GUO8ydnWmeiZhRV9cRLFAnDR/dkwEnlJWNGfe8sBL2/xaAiOf4yNw==}
 
   libsql@0.3.19:
     resolution: {integrity: sha512-Aj5cQ5uk/6fHdmeW0TiXK42FqUlwx7ytmMLPSaUQPin5HKKKuUPD62MAbN4OEweGBBI7q1BekoEN4gPUEL6MZA==}
@@ -3339,8 +3340,8 @@ packages:
   lowlight@3.3.0:
     resolution: {integrity: sha512-0JNhgFoPvP6U6lE/UdVsSq99tn6DhjjpAj5MxG49ewd2mOBVtwWYIT8ClyABhq198aXXODMU6Ox8DrGy/CpTZQ==}
 
-  lru-cache@11.6.6:
-    resolution: {integrity: sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==}
+  lru-cache@11.6.8:
+    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
 
   magic-string@0.30.21:
@@ -4662,13 +4663,13 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@better-auth-ui/core@1.7.34(5e3083f167b21eabe7d0620e5991d43d)':
+  '@better-auth-ui/core@1.7.36(5e3083f167b21eabe7d0620e5991d43d)':
     dependencies:
       '@better-auth/agent-auth': 0.6.2(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
       '@mikkelscheike/email-provider-links': 6.0.2
       '@tanstack/query-core': 5.104.1
       better-auth: 1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      libphonenumber-js: 1.13.14
+      libphonenumber-js: 1.13.19
       uqr: 0.1.3
     optionalDependencies:
       '@better-auth/api-key': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))
@@ -4676,10 +4677,10 @@ snapshots:
       '@better-auth/passkey': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@better-auth/stripe': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(stripe@22.6.2(@types/node@22.20.5))
 
-  '@better-auth-ui/heroui@1.7.34(7f669c0ef705cd9f1f300d4e98db2359)':
+  '@better-auth-ui/heroui@1.7.36(0f9a70ca26ac8da9c6dd1fc993adfa53)':
     dependencies:
-      '@better-auth-ui/core': 1.7.34(5e3083f167b21eabe7d0620e5991d43d)
-      '@better-auth-ui/react': 1.7.34(@better-auth-ui/core@1.7.34(5e3083f167b21eabe7d0620e5991d43d))(@better-auth/api-key@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5))(@tanstack/query-core@5.104.1)(@tanstack/react-query@5.104.1(react@19.3.0))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(cn@0.5.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)(zod@4.6.7)
+      '@better-auth-ui/core': 1.7.36(5e3083f167b21eabe7d0620e5991d43d)
+      '@better-auth-ui/react': 1.7.36(@better-auth-ui/core@1.7.36(5e3083f167b21eabe7d0620e5991d43d))(@better-auth/api-key@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5))(@tanstack/query-core@5.104.1)(@tanstack/react-query@5.104.1(react@19.3.0))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(cn@0.5.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)(zod@4.6.7)
       '@gravity-ui/icons': 2.22.0(react@19.3.0)
       '@heroui/react': 3.2.6(@internationalized/date@3.12.4)(@react-aria/ssr@3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@react-aria/utils@3.34.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@react-spectrum/provider@3.11.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-aria-components@1.23.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-aria@3.54.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwind-merge@3.7.3)(tailwindcss@4.3.3)
       '@heroui/styles': 3.2.6(tailwind-merge@3.7.3)(tailwindcss@4.3.3)
@@ -4694,9 +4695,9 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  '@better-auth-ui/react@1.7.34(@better-auth-ui/core@1.7.34(5e3083f167b21eabe7d0620e5991d43d))(@better-auth/api-key@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5))(@tanstack/query-core@5.104.1)(@tanstack/react-query@5.104.1(react@19.3.0))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(cn@0.5.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)(zod@4.6.7)':
+  '@better-auth-ui/react@1.7.36(@better-auth-ui/core@1.7.36(5e3083f167b21eabe7d0620e5991d43d))(@better-auth/api-key@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7)))(@better-auth/passkey@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5))(@tanstack/query-core@5.104.1)(@tanstack/react-query@5.104.1(react@19.3.0))(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(cn@0.5.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)(zod@4.6.7)':
     dependencies:
-      '@better-auth-ui/core': 1.7.34(5e3083f167b21eabe7d0620e5991d43d)
+      '@better-auth-ui/core': 1.7.36(5e3083f167b21eabe7d0620e5991d43d)
       '@better-auth/api-key': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))
       '@better-auth/passkey': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@tanstack/query-core': 5.104.1
@@ -4843,15 +4844,15 @@ snapshots:
     dependencies:
       fontkitten: 1.0.3
 
-  '@clack/core@1.6.0':
+  '@clack/core@1.6.1':
     dependencies:
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@clack/prompts@1.9.0':
+  '@clack/prompts@1.9.1':
     dependencies:
-      '@clack/core': 1.6.0
+      '@clack/core': 1.6.1
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
@@ -6750,7 +6751,7 @@ snapshots:
       '@astrojs/markdown-satteri': 0.4.3
       '@astrojs/telemetry': 3.3.3
       '@capsizecss/unpack': 4.0.1
-      '@clack/prompts': 1.9.0
+      '@clack/prompts': 1.9.1
       '@oslojs/encoding': 1.1.0
       am-i-vibing: 0.5.0
       aria-query: 5.3.2
@@ -7600,7 +7601,7 @@ snapshots:
     dependencies:
       isomorphic.js: 0.2.5
 
-  libphonenumber-js@1.13.14: {}
+  libphonenumber-js@1.13.19: {}
 
   libsql@0.3.19:
     dependencies:
@@ -7726,7 +7727,7 @@ snapshots:
       devlop: 1.1.0
       highlight.js: 11.11.2
 
-  lru-cache@11.6.6: {}
+  lru-cache@11.6.8: {}
 
   magic-string@0.30.21:
     dependencies:
@@ -8655,7 +8656,7 @@ snapshots:
       chokidar: 5.0.0
       destr: 2.0.5
       h3: 1.15.11
-      lru-cache: 11.6.6
+      lru-cache: 11.6.8
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
