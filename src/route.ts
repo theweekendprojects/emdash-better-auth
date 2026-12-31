@@ -1,3 +1,4 @@
+import { adminSessionDecision } from "./admin-two-factor-policy.js";
 /**
  * Better-Auth catch-all Astro route for EmDash.
  *
@@ -443,11 +444,9 @@ const handler: APIRoute = async ({ request, session, site }) => {
 					if (result && userId) {
 						const required = authOptions.requireAdminTwoFactor &&
 							await isTwoFactorAdministrator(runtime.db, result.user);
-						const verified = result.user.twoFactorEnabled === true &&
-							result.session.adminTwoFactorVerified === true;
-						const justVerified = path === "/api/auth/two-factor/verify-totp" ||
-							path === "/api/auth/two-factor/verify-backup-code";
-						if (required && justVerified && result.user.twoFactorEnabled) {
+						const decision = adminSessionDecision(required, result.user.twoFactorEnabled === true,
+							result.session.adminTwoFactorVerified === true, path);
+						if (decision === "mark-and-bridge") {
 							const context = await auth.$context;
 							const updated = await context.adapter.update({
 								model: "session",
@@ -455,14 +454,14 @@ const handler: APIRoute = async ({ request, session, site }) => {
 								update: { adminTwoFactorVerified: true },
 							});
 							if (!updated) return new Response("Session expired", { status: 401 });
-						} else if (required && !verified) {
+						} else if (decision === "enroll" || decision === "deny") {
 							session.destroy();
 							const responseHeaders = new Headers(response.headers);
-							if (!result.user.twoFactorEnabled) {
+							if (decision === "enroll") {
 								responseHeaders.set("x-better-auth-enrollment", "required");
 							}
 							if (response.status >= 300 && response.status < 400) {
-								responseHeaders.set("Location", result.user.twoFactorEnabled ? "/auth/sign-in" : "/auth/admin-two-factor");
+								responseHeaders.set("Location", decision === "enroll" ? "/auth/admin-two-factor" : "/auth/sign-in");
 								return new Response(null, { status: 303, headers: responseHeaders });
 							}
 							return new Response(response.body, { status: response.status, headers: responseHeaders });

@@ -6,6 +6,7 @@
  * so a Better-Auth account IS an EmDash user.
  */
 
+import { allowsAdminTwoFactorAction } from "./admin-two-factor-policy.js";
 import { adminTwoFactor, isTwoFactorAdministrator } from "./admin-two-factor.js";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -879,10 +880,8 @@ export function createBetterAuth(
 				if (options.requireAdminTwoFactor && ctx.path !== "/get-session" && ctx.path !== "/sign-out") {
 					const current = await getSessionFromCtx(ctx);
 					if (current && await isTwoFactorAdministrator(db, current.user)) {
-						const enrolling = !current.user.twoFactorEnabled &&
-							(ctx.path === "/two-factor/enable" || ctx.path === "/two-factor/verify-totp");
-						const verified = current.user.twoFactorEnabled && current.session.adminTwoFactorVerified === true;
-						if ((!enrolling && !verified) || ctx.path === "/two-factor/disable") {
+						const enrolled = current.user.twoFactorEnabled === true;
+						if (!allowsAdminTwoFactorAction(!enrolled, enrolled && current.session.adminTwoFactorVerified === true, ctx.path)) {
 							throw new APIError("FORBIDDEN", {
 								code: "ADMIN_TWO_FACTOR_REQUIRED",
 								message: "Verify two-factor authentication before continuing.",

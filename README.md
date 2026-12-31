@@ -276,7 +276,8 @@ code or a single-use backup code.
 
 Administrators who lose their device can use a backup code. Keep a working native EmDash
 passkey available for recovery and test it before enabling this policy. The policy applies
-when Better Auth establishes a new administrator session. Turning off the requirement
+when Better Auth establishes a new administrator session. Existing EmDash administrator
+sessions remain valid until they expire or the administrator signs out. Turning off the requirement
 keeps enrolled users' TOTP and backup codes. Turning two-factor authentication off
 suspends the challenges and keeps the enrollment data.
 
