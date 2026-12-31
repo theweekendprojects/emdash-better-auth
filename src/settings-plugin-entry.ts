@@ -41,6 +41,7 @@
 import { definePlugin, invalidateSchemaObjectCache, SchemaRegistry } from "emdash";
 import { getDb } from "emdash/runtime";
 
+import { accountMenuPageFragmentHandler } from "./account-menu-fragment.js";
 import {
 	EDIT_SECRETS_FLAG,
 	SETTINGS_ADMIN_PAGE_PATH,
@@ -54,6 +55,7 @@ import {
 	readKvSettings,
 	writeKvSettings,
 } from "./settings.js";
+import { operatorPathsFor } from "./operator-console.js";
 
 // Keep in sync with the version reported by the descriptor factory
 // (betterAuthSettingsPlugin in index.ts) and the package version.
@@ -242,6 +244,14 @@ function buildSettingsPage(
 				},
 				{
 					type: "toggle",
+					action_id: SETTINGS_KEYS.operatorAdminInEmdashAdmin,
+					label: "Operator UI only in EmDash admin",
+					description:
+						"When on, public /admin and /audit-log return 404 and the account dashboard hides Administration links. Staff open user management and the audit log from the links below (under /_emdash/better-auth/…), still gated by EmDash role ≥ 50.",
+					initial_value: flagValue(saved, SETTINGS_KEYS.operatorAdminInEmdashAdmin),
+				},
+				{
+					type: "toggle",
 					action_id: SETTINGS_KEYS.orgEnabled,
 					label: "Enable organizations (multi-tenancy)",
 					description:
@@ -409,6 +419,14 @@ function buildSettingsPage(
 					description:
 						"For intranets and internal docs: visitors who are not signed in are sent to the sign-in page, and search and uploaded files (images, PDFs) answer 401. Turn sign-up off (above) and create the accounts yourself, otherwise anyone can register and read. Files in the site's public folder are served by the host and stay open.",
 					initial_value: flagValue(saved, SETTINGS_KEYS.siteLoginRequired),
+				},
+				{
+					type: "toggle",
+					action_id: SETTINGS_KEYS.accountMenuOnSitePages,
+					label: "Show account menu on site pages",
+					description:
+						"Off by default. When on, injects a small Sign in / Account control on public content pages via EmDash page fragments (client checks /api/auth/get-session). Skips auth and account routes. Sites that prefer native header links can leave this off and link to /account or /auth/sign-in in the theme.",
+					initial_value: flagValue(saved, SETTINGS_KEYS.accountMenuOnSitePages),
 				},
 				{
 					type: "toggle",
@@ -604,14 +622,17 @@ function buildSettingsPage(
 	blocks.push({
 		type: "banner",
 		title: "The other half of this UI",
-		description:
-			"Sign-in/sign-up, each user's own account settings, and (when enabled) the admin user list, org management, and OAuth client manager live on separate Better Auth UI pages, not here. Open them below; their user menu links back to this admin area.",
+		description: flagValue(saved, SETTINGS_KEYS.operatorAdminInEmdashAdmin)
+			? "Sign-in, account settings, and org management stay on the public site. Operator tools (user management, audit log) open only from the links below under /_emdash/better-auth/… — not from the public /account menu."
+			: "Sign-in/sign-up, each user's own account settings, and (when enabled) the admin user list, org management, and OAuth client manager live on separate Better Auth UI pages, not here. Open them below; their user menu links back to this admin area.",
 		variant: "default",
 	});
 	// Absolute targets so the links work regardless of where this admin page is
 	// mounted. Use the saved canonical base URL; if none is set yet, fall back to
 	// root-relative paths (still valid, just same-origin).
 	const uiBase = str(saved[SETTINGS_KEYS.baseUrl]).replace(/\/+$/, "");
+	const operatorConsole = flagValue(saved, SETTINGS_KEYS.operatorAdminInEmdashAdmin);
+	const opPaths = operatorPathsFor(operatorConsole);
 	const uiLink = (linkPath: string, label: string) => ({
 		type: "link" as const,
 		label,
@@ -625,9 +646,13 @@ function buildSettingsPage(
 			uiLink("/auth/sign-in", "Sign-in page"),
 			// These only resolve when their feature is on (the routes 404
 			// otherwise), so only offer them then.
-			...(flagValue(saved, SETTINGS_KEYS.adminEnabled) ? [uiLink("/admin", "Manage users")] : []),
+			...(flagValue(saved, SETTINGS_KEYS.adminEnabled)
+				? [uiLink(operatorConsole ? opPaths.adminUsersView : "/admin", "Manage users")]
+				: []),
 			...(flagValue(saved, SETTINGS_KEYS.orgEnabled) ? [uiLink("/organization", "Organization")] : []),
-			...(flagValue(saved, SETTINGS_KEYS.auditLogEnabled) ? [uiLink("/audit-log", "Audit log")] : []),
+			...(flagValue(saved, SETTINGS_KEYS.auditLogEnabled)
+				? [uiLink(operatorConsole ? opPaths.auditLogView : "/audit-log", "Audit log")]
+				: []),
 		],
 	});
 
@@ -735,6 +760,9 @@ export function createPlugin() {
 		version: SETTINGS_PLUGIN_VERSION,
 		admin: {
 			pages: [{ path: SETTINGS_ADMIN_PAGE_PATH, label: "Better Auth", icon: "shield" }],
+		},
+		hooks: {
+			"page:fragments": accountMenuPageFragmentHandler,
 		},
 		routes: {
 			admin: {

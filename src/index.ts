@@ -28,7 +28,18 @@
 
 import type { AuthProviderDescriptor, PluginDescriptor, PluginStorageConfig } from "emdash";
 
+import {
+	mergeAuthProviderStorage,
+	type BetterAuthServerExtension,
+} from "./server-extension.js";
 import { SETTINGS_ADMIN_PAGE_PATH, SETTINGS_PLUGIN_ID } from "./settings.js";
+
+export type BetterAuthProviderOptions = {
+	/** Use "none" to supply your own auth pages. Defaults to "heroui". */
+	ui?: "heroui" | "none";
+	/** Extra storage collections declared when the site is built. */
+	serverExtension?: Pick<BetterAuthServerExtension, "storageCollections">;
+};
 
 export { createBetterAuth, type BetterAuthOptions, ROLE_SUBSCRIBER } from "./auth.js";
 export { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
@@ -40,6 +51,18 @@ export {
 	type ResolvedAuthSettings,
 } from "./settings.js";
 export type { TwoFactorMethod } from "./auth.js";
+export type {
+	BetterAuthModelRoute,
+	BetterAuthServerExtension,
+	BetterAuthServerExtensionContext,
+	BetterAuthServerExtensionFactory,
+} from "./server-extension.js";
+export { setUserPremium } from "./premium-flag.js";
+export type {
+	OrganizationProfileContext,
+	OrganizationProfileFactory,
+	OrganizationProfileResult,
+} from "./organization-profile.js";
 
 /** Provider id — also the storage namespace (`auth:better-auth`). */
 export const PROVIDER_ID = "better-auth";
@@ -207,11 +230,6 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
 	},
 } satisfies PluginStorageConfig;
 
-export interface BetterAuthProviderOptions {
-	/** Use "none" to supply your own auth pages. Defaults to "heroui". */
-	ui?: "heroui" | "none";
-}
-
 /**
  * Register Better-Auth with EmDash.
  *
@@ -221,11 +239,15 @@ export interface BetterAuthProviderOptions {
  *   - declares the plugin storage collections it uses;
  *   - by default, injects the bundled pages and contributes an admin login button.
  */
-export function betterAuthProvider({ ui = "heroui" }: BetterAuthProviderOptions = {}): AuthProviderDescriptor {
-	const provider = { id: PROVIDER_ID, label: "Better Auth", storage: BETTER_AUTH_STORAGE_CONFIG };
+export function betterAuthProvider(options: BetterAuthProviderOptions = {}): AuthProviderDescriptor {
+	const provider = {
+		id: PROVIDER_ID,
+		label: "Better Auth",
+		storage: mergeAuthProviderStorage(BETTER_AUTH_STORAGE_CONFIG, options.serverExtension?.storageCollections),
+	};
 	const authApi = { pattern: "/api/auth/[...all]", entrypoint: `${PACKAGE_NAME}/route` };
 
-	if (ui === "none") {
+	if (options.ui === "none") {
 		return { ...provider, routes: [authApi] };
 	}
 
@@ -305,6 +327,26 @@ export function betterAuthProvider({ ui = "heroui" }: BetterAuthProviderOptions 
 			{
 				pattern: "/organization",
 				entrypoint: `${PACKAGE_NAME}/pages/organization/index`,
+			},
+			// Operator console under EmDash (only active when operatorAdminInEmdashAdmin
+			// is on; otherwise these routes 404). Same islands as public /admin and
+			// /audit-log, but scoped to /_emdash/better-auth/… for sites that want
+			// operator tooling off the public origin.
+			{
+				pattern: "/_emdash/better-auth/users/[...path]",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/users`,
+			},
+			{
+				pattern: "/_emdash/better-auth/users",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/users/index`,
+			},
+			{
+				pattern: "/_emdash/better-auth/audit-log/[...path]",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/audit-log`,
+			},
+			{
+				pattern: "/_emdash/better-auth/audit-log",
+				entrypoint: `${PACKAGE_NAME}/pages/operator-console/audit-log/index`,
 			},
 		],
 	};

@@ -1,0 +1,61 @@
+---
+/**
+ * Better Auth admin user management under EmDash (`/_emdash/better-auth/users/*`).
+ * Same island as public `/admin`; only registered when operator-console mode is on.
+ */
+import { accountProps, ROLE_ADMIN } from "../../../account-props.ts";
+import { OPERATOR_ADMIN_USERS_VIEW } from "../../../operator-console.ts";
+import { adminEnabled, operatorAdminInEmdashAdmin } from "../../../providers.ts";
+import { requireUser } from "../../../route.ts";
+import AccountView from "../../../ui/AccountView.tsx";
+
+const { path } = Astro.params;
+const view = path && path !== "" ? path : "users";
+if (!(await operatorAdminInEmdashAdmin())) {
+	return new Response("Not found", { status: 404 });
+}
+if (!(await adminEnabled())) {
+	return new Response("Not found", { status: 404 });
+}
+if (view !== "users") {
+	return new Response("Not found", { status: 404 });
+}
+const gate = await requireUser(Astro);
+if (gate) return gate;
+const user = Astro.locals.user!;
+if ((user.role ?? 0) < ROLE_ADMIN) {
+	return new Response("Forbidden", { status: 403 });
+}
+const { accent, props } = await accountProps(user.role);
+import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+---
+<!doctype html>
+<html lang="en" class="antialiased" style={`--emdash-accent: ${accent}`}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="preload" as="font" type="font/woff2" href={interFont} crossorigin />
+		<title>Users admin</title>
+		<script is:inline>
+			(() => {
+				try {
+					const stored = localStorage.getItem("theme") || "system";
+					const dark =
+						stored === "dark" ||
+						(stored === "system" &&
+							window.matchMedia("(prefers-color-scheme: dark)").matches);
+					document.documentElement.classList.toggle("dark", dark);
+				} catch {}
+			})();
+		</script>
+	</head>
+	<body class="min-h-svh flex flex-col">
+		<AccountView
+			{...props}
+			section="admin"
+			path={view}
+			redirectTo={OPERATOR_ADMIN_USERS_VIEW}
+			client:load
+		/>
+	</body>
+</html>

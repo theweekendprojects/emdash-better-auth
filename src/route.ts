@@ -26,7 +26,10 @@ import { getPluginSettings } from "emdash";
 import { withEmDashRuntime } from "emdash/middleware";
 import { getAuthProviderStorage } from "emdash/api/route-utils";
 import { createBetterAuth } from "./auth.js";
+import serverExtensionModule from "emdash-better-auth/server-extension";
 import { BETTER_AUTH_STORAGE_CONFIG, PROVIDER_ID } from "./index.js";
+import { resolveServerExtension } from "./server-extension.js";
+import profileFactory from "emdash-better-auth/organization-profile";
 import {
 	SETTINGS_PLUGIN_ID,
 	SOCIAL_PROVIDERS,
@@ -120,7 +123,7 @@ function normalizeOrigin(value: string | undefined): string | undefined {
  * of that origin degrades gracefully. Client-side calls remain origin-relative
  * (see client.ts) and need none of this.
  */
-function resolveBaseURL(request: Request, siteFromConfig: URL | undefined): string {
+export function resolveAuthBaseURL(request: Request, siteFromConfig: URL | undefined): string {
 	const workerEnv = env as Record<string, string | undefined>;
 	const requestOrigin = new URL(request.url).origin;
 
@@ -153,7 +156,7 @@ function readEnvConfig(request: Request, siteFromConfig: URL | undefined) {
 
 	// Canonical origin used for ALL generated links (verification/reset emails,
 	// OAuth callbacks, post-auth redirects), independent of the request host.
-	const baseURL = resolveBaseURL(request, siteFromConfig);
+	const baseURL = resolveAuthBaseURL(request, siteFromConfig);
 
 	// Trust both the canonical origin and the origin the request came in on, so
 	// requests made via the *.workers.dev URL (or localhost) aren't rejected as
@@ -270,6 +273,25 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 	const baseURL = settings.baseUrl ?? envConfig.baseURL;
 	const trustedOrigins = Array.from(new Set([baseURL, requestOrigin]));
 
+	const serverExtension = await resolveServerExtension(serverExtensionModule, {
+		storage,
+		db: runtime.db,
+		email: runtime.email || null,
+		baseURL,
+	});
+	let organizationPluginConfig: Record<string, unknown> | undefined;
+	if (profileFactory) {
+		const profile = await profileFactory({
+			storage,
+			db: runtime.db,
+			email: runtime.email || null,
+			baseURL,
+		});
+		if (profile) {
+			organizationPluginConfig = profile.organizationConfig;
+		}
+	}
+
 	const authOptions = {
 		baseURL,
 		// Fall back to the env default if somehow unset (keeps auth working
@@ -292,6 +314,8 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		adminEnabled: settings.adminEnabled,
 		orgEnabled: settings.orgEnabled,
 		teamsEnabled: settings.teamsEnabled,
+		organizationPluginConfig,
+		organizationProfileRegistered: Boolean(profileFactory),
 		// OIDC / OAuth 2.1 identity provider.
 		oidcProviderEnabled: settings.oidcProviderEnabled,
 		// Passwordless + session + security + extra-provider feature flags,
@@ -330,6 +354,12 @@ export async function createAuthForRequest(request: Request, site: URL | undefin
 		// — it depends only on EmDash's runtime.email, never on a specific
 		// email provider like emdash-smtp or Resend.
 		email: runtime.email || null,
+		serverExtensionPlugins: serverExtension.plugins,
+		serverExtensionModelRoutes: serverExtension.modelRoutes?.map((route) => ({
+			model: route.model,
+			collection: String(route.collection),
+			indexes: route.indexes,
+		})),
 	};
 
 	const auth = createBetterAuth(runtime.db, storage, authOptions);
@@ -368,7 +398,8 @@ const handler: APIRoute = async ({ request, session, site }) => {
 					const headers = new Headers();
 					if (setCookie) headers.set("cookie", setCookie);
 					const result = await auth.api.getSession({ headers });
-					const userId = result?.user?.id;
+					const user = result?.user as { id: string } | undefined;
+					const userId = user?.id;
 					if (userId) await session.set("user", { id: userId });
 				} catch (err) {
 					console.error("[better-auth] session bridge failed:", err);
@@ -498,7 +529,8 @@ export async function rebridgeSession(Astro: AstroGlobal): Promise<Response | nu
 		const userId = await withEmDashRuntime(async (runtime) => {
 			const { auth } = await createAuthForRequest(Astro.request, Astro.site, runtime);
 			const result = await auth.api.getSession({ headers: Astro.request.headers });
-			return result?.user?.id as string | undefined;
+			const user = result?.user as { id: string } | undefined;
+			return user?.id;
 		});
 		if (!userId) return null;
 		Astro.session.set("user", { id: userId });

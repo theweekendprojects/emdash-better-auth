@@ -89,6 +89,18 @@ export default defineConfig({
 
 Deploy, then open `/login` or `/signup`.
 
+### Account link on public pages
+
+Better Auth settings → **Show account menu on site pages** (off by default) injects a small Sign in / Account control on content pages via EmDash `page:fragments`. The control is fixed at the bottom right and may cover page content or a cookie banner. To place the link in your own header instead, leave this setting off and use:
+
+```astro
+{Astro.locals.user ? (
+  <a href="/account">My account</a>
+) : (
+  <a href="/auth/sign-in">Sign in</a>
+)}
+```
+
 > **Email verification is on by default**, so a working email provider is
 > required or new users can't finish signing up. See [Email](#email). Everything
 > beyond email/password is optional — turn features on from the settings page.
@@ -228,6 +240,7 @@ Feature toggles (all **off** by default except email verification):
 | Block disposable email | off | Reject ~9.9k known throwaway domains (Mailinator, Guerrilla Mail, …) with a clear "use a permanent email" message. A per-site **allowlist** (comma/newline domains) overrides it, e.g. for privacy relays. |
 | Require accepting terms at sign-up | off | A required "I agree to the terms" checkbox on sign-up (links to a `termsUrl` / `privacyUrl`), enforced server-side. Stores proof — `termsAcceptedAt` + a `termsVersion` — on each account. |
 | Audit logging (+ retention) | off | `/audit-log` — auth events with IP, UA, severity. |
+| Operator UI only in EmDash admin | off | Public `/admin` and `/audit-log` 404; staff use `/_emdash/better-auth/users` and `/_emdash/better-auth/audit-log` (links from this settings page). Hides Administration on `/account`. |
 | Stripe billing | off | Subscription billing + a Billing tab per account. |
 | Let users delete their own account | off | A Delete account card on the profile page. Refused while the user still owns an organization. |
 | Sessions kept per user | 25 (`0` = unlimited) | Newest N sessions are kept per user, so the "where you are signed in" list stays complete. A number field, not a toggle. |
@@ -406,6 +419,32 @@ export default [myPlugin()];
 Every view this package renders (sign-in, account, admin, organization, audit log) registers the plugins, and the
 `/account` and `/auth` pages allow the view paths the plugins declare under `viewPaths.settings` / `viewPaths.auth`.
 Without `betterAuthUi()` the list is empty and nothing changes.
+
+### Organization profile extension
+
+To supply organization options and role labels, export a factory from a server-side module and include it in the Worker bundle:
+
+```ts
+// astro.config.mjs
+import { betterAuthOrganizationProfile } from "emdash-better-auth/vite";
+
+export default defineConfig({
+  vite: { plugins: [betterAuthOrganizationProfile("./src/organization-profile.ts")] },
+});
+```
+
+```ts
+// src/organization-profile.ts
+import type { OrganizationProfileFactory } from "emdash-better-auth";
+
+const profile: OrganizationProfileFactory = async ({ db, storage, email, baseURL }) => ({
+  organizationConfig: {}, // Add Better Auth organization options here.
+  roleLabels: { owner: "Owner" },
+});
+export default profile;
+```
+
+The factory runs at request time with the site's runtime context. Keep secrets in the runtime environment rather than in the module. Without a profile, organization invitation behavior is unchanged.
 
 A tab lands in the dashboard sidebar automatically: its `view` id decides the group (Account vs Workspace), and the
 component renders inside the same shell (sidebar, top bar, auth context) as the built-in pages. The tab's own route is

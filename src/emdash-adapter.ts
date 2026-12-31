@@ -74,6 +74,7 @@ import {
 	effectiveAdminRole,
 } from "./additional-data.js";
 import { constraintToCheck, recordMatchesConstraint } from "./unique-constraint.js";
+import { createModelRouteLookup, type AdapterModelRoute } from "./extension-model-routes.js";
 
 /**
  * The subset of EmDash's `users` table this adapter reads and writes.
@@ -153,6 +154,7 @@ const ADDITIONAL_DATA_FIELDS = new Set<string>([
  * Everything Better-Auth stores that isn't a user lands in one of these.
  */
 export interface BetterAuthStorage {
+	[collection: string]: StorageCollection<Record<string, unknown>>;
 	accounts: StorageCollection<Record<string, unknown>>;
 	sessions: StorageCollection<Record<string, unknown>>;
 	verifications: StorageCollection<Record<string, unknown>>;
@@ -205,9 +207,12 @@ function isUserModel(model: string): boolean {
 	return model === USER_MODEL;
 }
 
+export type { AdapterModelRoute } from "./extension-model-routes.js";
+
 function storageFor(
 	storage: BetterAuthStorage,
 	model: string,
+	lookup: (model: string) => AdapterModelRoute | undefined,
 ): StorageCollection<Record<string, unknown>> {
 	switch (model) {
 		case "account":
@@ -256,8 +261,14 @@ function storageFor(
 		// jwt plugin signing keys (OIDC provider).
 		case "jwks":
 			return storage.jwks;
-		default:
+		default: {
+			const route = lookup(model);
+			if (route) {
+				const collection = storage[route.collection];
+				if (collection) return collection;
+			}
 			throw new Error(`[better-auth] No storage collection for model "${model}"`);
+		}
 	}
 }
 
@@ -303,7 +314,9 @@ const COLLECTION_INDEXES: Record<string, ReadonlySet<string>> = {
 };
 
 /** Indexed field set for a storage model (empty = scan everything in JS). */
-function indexedFor(model: string): ReadonlySet<string> {
+function indexedFor(model: string, lookup: (model: string) => AdapterModelRoute | undefined): ReadonlySet<string> {
+	const ext = lookup(model);
+	if (ext?.indexes?.length) return new Set(["id", ...ext.indexes]);
 	return COLLECTION_INDEXES[model] ?? EMPTY_INDEX_SET;
 }
 
@@ -327,11 +340,12 @@ async function assertUnique(
 	storage: BetterAuthStorage,
 	model: string,
 	data: Record<string, unknown>,
+	lookup: (model: string) => AdapterModelRoute | undefined,
 ): Promise<void> {
 	const fields = constraintToCheck(model, data);
 	if (!fields) return;
 
-	const collection = storageFor(storage, model);
+	const collection = storageFor(storage, model, lookup);
 	const first = fields[0]!;
 	let cursor: string | undefined;
 	do {
@@ -688,7 +702,8 @@ async function queryStorage(
  * @param db      EmDash's Kysely instance (from `locals.emdash.db`).
  * @param storage Plugin storage collections from `getAuthProviderStorage`.
  */
-export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
+export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage, modelRoutes: readonly AdapterModelRoute[] = []) {
+	const lookup = createModelRouteLookup(modelRoutes);
 	/** Build a where-filtered `users` query base from SQL-safe column clauses.
 	 * Call `.selectAll()` / `.select("id")` at the use site. */
 	function userWhere(clauses: CleanedWhere[]) {
@@ -814,9 +829,9 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 
 			// Enforce app-level uniqueness (org slug, membership) before writing,
 			// since EmDash doesn't enforce uniqueIndexes as a DB constraint.
-			await assertUnique(storage, model, data as Record<string, unknown>);
+			await assertUnique(storage, model, data as Record<string, unknown>, lookup);
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			const id = (data.id as string) ?? ulid();
 			const record = { ...data, id };
 			await collection.put(id, record);
@@ -831,7 +846,7 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return users.length > 0 ? users[0]! : null;
 			}
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			// Fast path: direct id lookup.
 			const idClause = where.find((w) => w.field === "id" && w.operator === "eq");
 			if (idClause && where.length === 1) {
@@ -840,7 +855,7 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 			}
 			const matches = await queryStorage(collection, where, {
 				limit: 1,
-				indexed: indexedFor(model),
+				indexed: indexedFor(model, lookup),
 			});
 			return matches.length > 0 ? matches[0].data : null;
 		},
@@ -852,10 +867,10 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return findUsersMatching(resolved, { sortBy, limit, offset });
 			}
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			const matches = await queryStorage(collection, where ?? [], {
 				sortBy,
-				indexed: indexedFor(model),
+				indexed: indexedFor(model, lookup),
 			});
 			const sliced = offset ? matches.slice(offset) : matches;
 			const limited = limit !== undefined ? sliced.slice(0, limit) : sliced;
@@ -916,7 +931,7 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return this.findOne({ model, where: [{ field: "id", operator: "eq", value: targetId, connector: "AND" }] });
 			}
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			// Fast path: a lone `id = x` clause reads by storage key, so it works
 			// even when `id` isn't a declared index (EmDash's query() validates
 			// where-fields against the declared indexes and would reject `id`).
@@ -934,7 +949,7 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 			}
 			const matches = await queryStorage(collection, where, {
 				limit: 1,
-				indexed: indexedFor(model),
+				indexed: indexedFor(model, lookup),
 			});
 			if (matches.length === 0) return null;
 			const merged = { ...matches[0].data, ...(update as Record<string, unknown>) };
@@ -1002,7 +1017,7 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return matched.length;
 			}
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			// Direct-id fast path (see update() above) so an `id`-targeted bulk
 			// update works without `id` being a declared index.
 			const updManyById = where.find((w) => w.field === "id" && w.operator === "eq");
@@ -1017,7 +1032,7 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				});
 				return 1;
 			}
-			const matches = await queryStorage(collection, where, { indexed: indexedFor(model) });
+			const matches = await queryStorage(collection, where, { indexed: indexedFor(model, lookup) });
 			for (const m of matches) {
 				await collection.put(m.id, { ...m.data, ...(update as Record<string, unknown>) });
 			}
@@ -1040,13 +1055,13 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return;
 			}
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			const idClause = where.find((w) => w.field === "id" && w.operator === "eq");
 			if (idClause && where.length === 1) {
 				await collection.delete(idClause.value as string);
 				return;
 			}
-			const matches = await queryStorage(collection, where, { indexed: indexedFor(model) });
+			const matches = await queryStorage(collection, where, { indexed: indexedFor(model, lookup) });
 			await collection.deleteMany(matches.map((m) => m.id));
 		},
 
@@ -1067,8 +1082,8 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return Number(res.numDeletedRows ?? ids.length);
 			}
 
-			const collection = storageFor(storage, model);
-			const matches = await queryStorage(collection, where, { indexed: indexedFor(model) });
+			const collection = storageFor(storage, model, lookup);
+			const matches = await queryStorage(collection, where, { indexed: indexedFor(model, lookup) });
 			return collection.deleteMany(matches.map((m) => m.id));
 		},
 
@@ -1095,9 +1110,9 @@ export function emdashAdapter(db: Kysely<UsersDB>, storage: BetterAuthStorage) {
 				return Number(res.count);
 			}
 
-			const collection = storageFor(storage, model);
+			const collection = storageFor(storage, model, lookup);
 			const matches = await queryStorage(collection, where ?? [], {
-				indexed: indexedFor(model),
+				indexed: indexedFor(model, lookup),
 			});
 			return matches.length;
 		},

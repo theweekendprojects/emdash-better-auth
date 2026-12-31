@@ -110,7 +110,14 @@ export const SETTINGS_KEYS = {
 	deleteAccountEnabled: "deleteAccountEnabled",
 	contentAccessEnabled: "contentAccessEnabled",
 	siteLoginRequired: "siteLoginRequired",
+	/** Inject a small account / sign-in control on public pages via `page:fragments`. */
+	accountMenuOnSitePages: "accountMenuOnSitePages",
 	auditLogEnabled: "auditLogEnabled",
+	/**
+	 * When on, operator UI (`/admin`, `/audit-log`) is only under `/_emdash/better-auth/…`;
+	 * public routes 404 and the account dashboard hides Administration links.
+	 */
+	operatorAdminInEmdashAdmin: "operatorAdminInEmdashAdmin",
 	auditLogRetentionDays: "auditLogRetentionDays",
 	maxSessionsPerUser: "maxSessionsPerUser",
 	billingEnabled: "billingEnabled",
@@ -160,7 +167,9 @@ export const SETTINGS_DEFAULTS = {
 	contentAccessEnabled: true,
 	// Off: the public site is open. On: only signed-in visitors see pages, search and uploaded files.
 	siteLoginRequired: false,
+	accountMenuOnSitePages: false,
 	auditLogEnabled: false,
+	operatorAdminInEmdashAdmin: false,
 	// Audit-log retention in days. 365 = the PCI DSS 12-month baseline (the
 	// shortest mandatory fixed period; also inside GDPR's practical 1–3yr range)
 	// and bounds D1 growth. Healthcare (HIPAA 6yr) / finance (SOX 7yr) sites
@@ -206,6 +215,7 @@ const BOOLEAN_KEYS = [
 	SETTINGS_KEYS.deleteAccountEnabled,
 	SETTINGS_KEYS.contentAccessEnabled,
 	SETTINGS_KEYS.siteLoginRequired,
+	SETTINGS_KEYS.accountMenuOnSitePages,
 	SETTINGS_KEYS.auditLogEnabled,
 	SETTINGS_KEYS.billingEnabled,
 	SETTINGS_KEYS.emailDedupeEnabled,
@@ -484,8 +494,12 @@ export interface ResolvedAuthSettings {
 	contentAccessEnabled: boolean;
 	/** The whole public site, search and uploaded files need a signed-in visitor. */
 	siteLoginRequired: boolean;
+	/** Show the opt-in account menu fragment on public site pages. */
+	accountMenuOnSitePages: boolean;
 	/** Audit logging enabled (captures auth events to plugin storage). */
 	auditLogEnabled: boolean;
+	/** Operator admin UI only under `/_emdash/better-auth/…` (public `/admin` 404). */
+	operatorAdminInEmdashAdmin: boolean;
 	/**
 	 * Audit-log retention in days. 0 means keep forever (no automatic sweep).
 	 * Negative/invalid saved values fall back to the default.
@@ -712,9 +726,17 @@ export function resolveSettings(
 		saved[SETTINGS_KEYS.siteLoginRequired],
 		SETTINGS_DEFAULTS.siteLoginRequired,
 	);
+	const accountMenuOnSitePages = coerceBool(
+		saved[SETTINGS_KEYS.accountMenuOnSitePages],
+		SETTINGS_DEFAULTS.accountMenuOnSitePages,
+	);
 	const auditLogEnabled = coerceBool(
 		saved[SETTINGS_KEYS.auditLogEnabled],
 		SETTINGS_DEFAULTS.auditLogEnabled,
+	);
+	const operatorAdminInEmdashAdmin = coerceBool(
+		saved[SETTINGS_KEYS.operatorAdminInEmdashAdmin],
+		SETTINGS_DEFAULTS.operatorAdminInEmdashAdmin,
 	);
 	const auditLogRetentionDays = coerceNonNegativeInt(
 		saved[SETTINGS_KEYS.auditLogRetentionDays],
@@ -826,7 +848,9 @@ export function resolveSettings(
 		deleteAccountEnabled,
 		contentAccessEnabled,
 		siteLoginRequired,
+		accountMenuOnSitePages,
 		auditLogEnabled,
+		operatorAdminInEmdashAdmin,
 		auditLogRetentionDays,
 		maxSessionsPerUser,
 		billingEnabled,

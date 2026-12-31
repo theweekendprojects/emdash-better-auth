@@ -4,9 +4,11 @@
  * and one set of Better Auth UI plugins on every page.
  */
 import { getSiteSettings } from "emdash";
+import { organizationRoleLabelsForRequest } from "./organization-ui.js";
 import {
 	accentColor,
 	adminEnabled,
+	operatorAdminInEmdashAdmin,
 	apiKeyEnabled,
 	auditLogEnabled,
 	billingEnabled,
@@ -23,15 +25,30 @@ import {
 	twoFactorEnabled,
 	usernameEnabled,
 } from "./providers.ts";
+import { operatorPathsFor } from "./operator-console.ts";
 
 /** EmDash ADMIN role level (numeric RBAC: SUBSCRIBER=10 … ADMIN=50). */
 export const ROLE_ADMIN = 50;
 /** CONTRIBUTOR and above write content in the EmDash editor; they get the dashboard, the editor link and developer pages. */
 export const ROLE_STAFF = 20;
 
-export async function accountProps(role: number | undefined) {
+export type AccountPropsExtras = {
+	organizationRoleLabels?: Record<string, string>;
+};
+
+/** Account island props including organization role labels from a registered profile. */
+export async function accountPropsForPage(
+	request: Request,
+	site: URL | undefined,
+	role: number | undefined,
+) {
+	const organizationRoleLabels = await organizationRoleLabelsForRequest(request, site);
+	return accountProps(role, { organizationRoleLabels });
+}
+
+export async function accountProps(role: number | undefined, extras?: AccountPropsExtras) {
 	// Every flag is its own settings read; run them together instead of one after another.
-	const [siteSettings, accent, billing, social, twoFactor, username, org, teams, apiKey, passkey, oidc, audit, emailOtp, multiSession, admin, deleteAccount, contentAccess] =
+	const [siteSettings, accent, billing, social, twoFactor, username, org, teams, apiKey, passkey, oidc, audit, emailOtp, multiSession, admin, operatorConsole, deleteAccount, contentAccess] =
 		await Promise.all([
 			getSiteSettings().catch(() => null),
 			accentColor(),
@@ -48,6 +65,7 @@ export async function accountProps(role: number | undefined) {
 			emailOtpEnabled(),
 			multiSessionEnabled(),
 			adminEnabled(),
+			operatorAdminInEmdashAdmin(),
 			deleteAccountEnabled(),
 			contentAccessEnabled(),
 		]);
@@ -62,6 +80,7 @@ export async function accountProps(role: number | undefined) {
 			usernameEnabled: username,
 			orgEnabled: org,
 			teamsEnabled: teams,
+			organizationRoleLabels: extras?.organizationRoleLabels,
 			apiKeyEnabled: apiKey,
 			passkeyEnabled: passkey,
 			billingEnabled: billing,
@@ -73,6 +92,8 @@ export async function accountProps(role: number | undefined) {
 			role: role ?? 0,
 			isEmdashAdmin: (role ?? 0) >= ROLE_ADMIN,
 			adminEnabled: admin,
+			operatorAdminInEmdashAdmin: operatorConsole,
+			operatorPaths: operatorPathsFor(operatorConsole),
 			deleteAccountEnabled: deleteAccount,
 			contentAccessEnabled: contentAccess,
 		},

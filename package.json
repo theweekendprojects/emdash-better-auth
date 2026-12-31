@@ -1,6 +1,6 @@
 {
   "name": "emdash-better-auth",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Full authentication for EmDash CMS, powered by Better Auth: email/password + social login, passwordless, 2FA, passkeys, organizations, OIDC provider, Stripe billing, and audit logging, with prebuilt themed UI, an admin settings page, and no database migrations.",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
@@ -37,7 +37,7 @@
     "build:css": "tailwindcss -i src/ui/auth.css -o dist/auth.css --minify",
     "prepack": "pnpm run build:css",
     "selfcheck": "bash scripts/selfcheck.sh",
-    "selfcheck:native": "pnpm run build:css && node --no-warnings scripts/access.selfcheck.ts && node --no-warnings scripts/chart.selfcheck.ts && node --no-warnings scripts/device.selfcheck.ts && node --no-warnings scripts/session-cap.selfcheck.ts && node --no-warnings scripts/ui-patches.selfcheck.ts && node --no-warnings scripts/auth-css.selfcheck.ts",
+    "selfcheck:native": "pnpm run build:css && node --no-warnings scripts/access.selfcheck.ts && node --no-warnings scripts/chart.selfcheck.ts && node --no-warnings scripts/device.selfcheck.ts && node --no-warnings scripts/session-cap.selfcheck.ts && node --no-warnings scripts/ui-patches.selfcheck.ts && node --no-warnings scripts/auth-css.selfcheck.ts && node --no-warnings --loader ./scripts/ts-selfcheck-loader.mjs scripts/adapter-model-routes.selfcheck.ts && node --no-warnings --loader ./scripts/ts-selfcheck-loader.mjs scripts/server-extension.selfcheck.ts",
     "test": "pnpm run selfcheck && pnpm run selfcheck:native",
     "selfcheck:all": "pnpm test"
   },
@@ -128,6 +128,30 @@
       "import": "./src/pages/organization/index.astro",
       "default": "./src/pages/organization/index.astro"
     },
+    "./pages/operator-console/users": {
+      "import": "./src/pages/operator-console/users/[...path].astro",
+      "default": "./src/pages/operator-console/users/[...path].astro"
+    },
+    "./pages/operator-console/users/index": {
+      "import": "./src/pages/operator-console/users/index.astro",
+      "default": "./src/pages/operator-console/users/index.astro"
+    },
+    "./pages/operator-console/audit-log": {
+      "import": "./src/pages/operator-console/audit-log/[...path].astro",
+      "default": "./src/pages/operator-console/audit-log/[...path].astro"
+    },
+    "./pages/operator-console/audit-log/index": {
+      "import": "./src/pages/operator-console/audit-log/index.astro",
+      "default": "./src/pages/operator-console/audit-log/index.astro"
+    },
+    "./server-extension": {
+      "import": "./src/server-extension-entry.ts",
+      "default": "./src/server-extension-entry.ts"
+    },
+    "./organization-profile": {
+      "import": "./src/organization-profile-entry.ts",
+      "default": "./src/organization-profile-entry.ts"
+    },
     "./ui-plugins": {
       "import": "./src/ui-plugins.ts",
       "default": "./src/ui-plugins.ts"
@@ -173,21 +197,21 @@
   "dependencies": {
     "@better-auth-ui/heroui": "~1.7.34",
     "@better-auth-ui/react": "~1.7.34",
-    "@better-auth/api-key": "~1.7.31",
-    "@better-auth/kysely-adapter": "~1.7.31",
-    "@better-auth/oauth-provider": "~1.7.31",
-    "@better-auth/passkey": "~1.7.31",
-    "@better-auth/stripe": "~1.7.31",
+    "@better-auth/api-key": "~1.7.32",
+    "@better-auth/kysely-adapter": "~1.7.32",
+    "@better-auth/oauth-provider": "~1.7.32",
+    "@better-auth/passkey": "~1.7.32",
+    "@better-auth/stripe": "~1.7.32",
     "@fontsource-variable/inter": "5.3.0",
     "@gravity-ui/icons": "^2.20.0",
-    "@heroui/react": "^3.2.4",
+    "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.4",
     "@internationalized/date": "^3.12.2",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.101.2",
     "@tanstack/react-store": "^0.11.1",
     "@tanstack/react-table": "^9.2.4",
-    "better-auth": "~1.7.31",
+    "better-auth": "~1.7.32",
     "better-auth-audit-logs": "^0.4.0",
     "bowser": "^2.15.1",
     "clsx": "^2.1.1",
