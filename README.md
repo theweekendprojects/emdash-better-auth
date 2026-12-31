@@ -108,7 +108,7 @@ Better Auth settings → **Show account menu on site pages** (off by default) in
 ## Requirements
 
 - **EmDash** `>=0.30.0`, on **Cloudflare Workers** (D1 + R2). Other adapters are untested.
-- **`@astrojs/react`** wired into your Astro config — required. The auth pages are React islands. Their styles ship precompiled (`emdash-better-auth/auth.css`), so your site does not need Tailwind.
+- **`@astrojs/react`** wired into your Astro config for the bundled auth pages, which are React islands. Their styles ship precompiled (`emdash-better-auth/auth.css`), so your site does not need Tailwind.
 - **React** `>=19.2.6` / **react-dom** `>=19.2.6` (HeroUI peer).
 
 > **pnpm cooldown:** the `@better-auth-ui/*` packages release often. If you set a
@@ -117,8 +117,8 @@ Better Auth settings → **Show account menu on site pages** (off by default) in
 
 ## Routes
 
-All injected for you — don't create your own `login.astro` / `signup.astro` /
-`api/auth/*`, they'd collide.
+The default provider injects the routes below. To supply your own pages, use
+[headless mode](#bring-your-own-auth-ui). The provider owns `/api/auth/*` in both modes.
 
 | Route | Purpose |
 | --- | --- |
@@ -136,6 +136,37 @@ email/password door. A Better Auth account **is** an EmDash user, so an admin
 (role ≥ 50) can sign in through either and get full CMS access. Don't redirect
 `/_emdash/admin/login` to Better Auth unless every admin has an email/password
 credential — passkey-only admins would be locked out.
+
+### Bring your own auth UI
+
+Set `ui: "none"` on the auth provider in your Astro config:
+
+```js
+emdash({
+  authProviders: [betterAuthProvider({ ui: "none" })],
+  plugins: [betterAuthSettingsPlugin()],
+})
+```
+
+This mounts `/api/auth/*` with the same session bridge and storage adapter. The bundled
+HeroUI pages and Better Auth button on the EmDash admin login screen are omitted.
+The settings plugin and the content access integration are available as usual.
+
+- Use `authClient` from `emdash-better-auth/client` in a React UI. It targets the
+  current origin at `/api/auth` and includes the client methods for the built-in
+  plugins. Server-side feature settings still control which methods are enabled.
+  Other frameworks can configure their own Better Auth client with the same base path.
+- Use `getAuthSession(Astro)` from `emdash-better-auth/route` to read the session,
+  or `requireUser(Astro)` to redirect signed-out visitors to sign-in.
+- Serve `/auth/sign-in` and honor the `redirect` query parameter for
+  `requireUser` and the content access gate. Validate the destination against
+  your site's origin before navigating.
+- Implement the pages for the features you enable. The settings screen links to
+  `/account`, `/admin`, `/organization`, and `/audit-log` where applicable.
+  The default premium upgrade link is `/account/billing`. The OAuth provider uses
+  `/auth/oauth-consent` and `/auth/oauth-sign-up`.
+
+Omit `ui` or set it to `"heroui"` to use the bundled pages and admin login button.
 
 ## Configuration
 

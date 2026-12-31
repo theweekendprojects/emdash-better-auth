@@ -7,6 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Headless auth provider.** Set `betterAuthProvider({ ui: "none" })` to use site-owned auth pages with the existing Better Auth API, storage, and EmDash session bridge.
 - **Operator UI only in EmDash admin** (`operatorAdminInEmdashAdmin` setting, off by
   default). When enabled, public `/admin` and `/audit-log` return 404, the public
   account dashboard hides Administration, and staff use

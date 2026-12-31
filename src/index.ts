@@ -35,6 +35,8 @@ import {
 import { SETTINGS_ADMIN_PAGE_PATH, SETTINGS_PLUGIN_ID } from "./settings.js";
 
 export type BetterAuthProviderOptions = {
+	/** Use "none" to supply your own auth pages. Defaults to "heroui". */
+	ui?: "heroui" | "none";
 	/** Extra storage collections declared when the site is built. */
 	serverExtension?: Pick<BetterAuthServerExtension, "storageCollections">;
 };
@@ -235,18 +237,25 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
  *   - injects the catch-all Better-Auth route at `/api/auth/[...all]`
  *     (Better-Auth's default basePath), resolved from this package's exports;
  *   - declares the plugin storage collections it uses;
- *   - contributes a login button to the admin login page via `adminEntry`.
+ *   - by default, injects the bundled pages and contributes an admin login button.
  */
-export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthProviderDescriptor {
-	return {
+export function betterAuthProvider(options: BetterAuthProviderOptions = {}): AuthProviderDescriptor {
+	const provider = {
 		id: PROVIDER_ID,
 		label: "Better Auth",
+		storage: mergeAuthProviderStorage(BETTER_AUTH_STORAGE_CONFIG, options.serverExtension?.storageCollections),
+	};
+	const authApi = { pattern: "/api/auth/[...all]", entrypoint: `${PACKAGE_NAME}/route` };
+
+	if (options.ui === "none") {
+		return { ...provider, routes: [authApi] };
+	}
+
+	return {
+		...provider,
 		adminEntry: `${PACKAGE_NAME}/admin`,
 		routes: [
-			{
-				pattern: "/api/auth/[...all]",
-				entrypoint: `${PACKAGE_NAME}/route`,
-			},
+			authApi,
 			// Prebuilt Better Auth UI (HeroUI) auth views, shipped with the
 			// plugin so any EmDash site gets them without hand-writing auth
 			// pages. Self-styled — they don't touch the site's theme. The
@@ -340,10 +349,6 @@ export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthPro
 				entrypoint: `${PACKAGE_NAME}/pages/operator-console/audit-log/index`,
 			},
 		],
-		storage: mergeAuthProviderStorage(
-			BETTER_AUTH_STORAGE_CONFIG,
-			options?.serverExtension?.storageCollections,
-		),
 	};
 }
 
