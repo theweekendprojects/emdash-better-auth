@@ -12,6 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   hooks and custom roles live in the factory; the plugin wires invitation email through EmDash's
   `runtime.email` when organizations are enabled ([#45](https://github.com/theweekendprojects/emdash-better-auth/issues/45),
   [#46](https://github.com/theweekendprojects/emdash-better-auth/issues/46)).
+## [0.17.2] - 2026-12-31
+
 ### Fixed
 - Explain Better Auth user-management permission denials to EmDash administrators and document how an authorized administrator can grant access, without changing existing roles.
 
