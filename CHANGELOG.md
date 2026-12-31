@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-31
+
+### Fixed
+- Declare `react-aria` (^3.54) and `react-aria-components` (^1.23) as dependencies. `@heroui/react` 3.2.9 needs them as
+  peers, and a site that had older copies installed failed to build with `failed to resolve import "react-aria-components/Sheet"`.
+
 ## [0.18.0] - 2026-12-31
 
 ### Added

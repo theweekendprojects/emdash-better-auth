@@ -218,6 +218,8 @@
     "kysely": "^0.29.10",
     "kysely-d1": "^0.4.0",
     "next-themes": "^0.4.6",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
     "stripe": "^22.0.0",
     "tailwind-merge": "^3.7.3",
     "ulidx": "^2.4.1",
