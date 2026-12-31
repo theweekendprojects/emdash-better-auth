@@ -8,6 +8,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 - **Server extension API** — `betterAuthServerExtension(module)` for runtime Better Auth plugins and model routes, with build-time provider storage declarations; exports `setUserPremium()` for non-Stripe billing ([#22](https://github.com/theweekendprojects/emdash-better-auth/issues/22)).
+- **Account menu fragment** — Better Auth settings toggle (default off) registers a `page:fragments` control on public pages with a client-side `/api/auth/get-session` check ([#9](https://github.com/theweekendprojects/emdash-better-auth/issues/9)).
+- **`betterAuthOrganizationProfile(module)`** — register a per-site factory module that returns extra
+  `organization()` plugin options and optional UI role labels, without patching the package. Product
+  hooks and custom roles live in the factory; the plugin wires invitation email through EmDash's
+  `runtime.email` when organizations are enabled ([#45](https://github.com/theweekendprojects/emdash-better-auth/issues/45),
+  [#46](https://github.com/theweekendprojects/emdash-better-auth/issues/46)).
+## [0.17.2] - 2026-12-31
+
+### Fixed
+- Explain Better Auth user-management permission denials to EmDash administrators and document how an authorized administrator can grant access, without changing existing roles.
 
 ## [0.17.1] - 2026-11-23
 ### Added

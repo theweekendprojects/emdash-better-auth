@@ -89,6 +89,18 @@ export default defineConfig({
 
 Deploy, then open `/login` or `/signup`.
 
+### Account link on public pages
+
+Better Auth settings → **Show account menu on site pages** (off by default) injects a small Sign in / Account control on content pages via EmDash `page:fragments`. The control is fixed at the bottom right and may cover page content or a cookie banner. To place the link in your own header instead, leave this setting off and use:
+
+```astro
+{Astro.locals.user ? (
+  <a href="/account">My account</a>
+) : (
+  <a href="/auth/sign-in">Sign in</a>
+)}
+```
+
 > **Email verification is on by default**, so a working email provider is
 > required or new users can't finish signing up. See [Email](#email). Everything
 > beyond email/password is optional — turn features on from the settings page.
@@ -253,6 +265,12 @@ EmDash roles: subscriber `10` (every sign-up), contributor `20`, author `30`, ed
 to the first workspace page after sign-in (or the profile). Pages a role may not see answer 404/403; the menu is a
 convenience, the server still enforces access.
 
+### Better Auth user-management roles
+
+EmDash and Better Auth keep separate roles. The EmDash administrator role allows an account to open the user-management page; Better Auth checks the current session's permissions before allowing user-management operations. A stored Better Auth role takes precedence over the automatic administrator fallback for an EmDash administrator without a stored role. Better Auth may store the default `user` role on signup, so promoting the EmDash role alone may still leave user management denied.
+
+To grant access deliberately, have another authorized Better Auth administrator open **User management**, select the account, set its Better Auth **Role** to `admin`, and save. The affected administrator can then refresh the page. This does not change the EmDash role. If no authorized Better Auth administrator is available, contact the site operator for an authorized recovery; do not grant roles to accounts without verifying their identity and intended access.
+
 **Sessions & activity** shows each device and IP (Cloudflare's `cf-connecting-ip` is used first), with a sign-out per
 session, and the recent sign-ins and failed attempts when audit logging is on.
 
@@ -369,6 +387,32 @@ export default [myPlugin()];
 Every view this package renders (sign-in, account, admin, organization, audit log) registers the plugins, and the
 `/account` and `/auth` pages allow the view paths the plugins declare under `viewPaths.settings` / `viewPaths.auth`.
 Without `betterAuthUi()` the list is empty and nothing changes.
+
+### Organization profile extension
+
+To supply organization options and role labels, export a factory from a server-side module and include it in the Worker bundle:
+
+```ts
+// astro.config.mjs
+import { betterAuthOrganizationProfile } from "emdash-better-auth/vite";
+
+export default defineConfig({
+  vite: { plugins: [betterAuthOrganizationProfile("./src/organization-profile.ts")] },
+});
+```
+
+```ts
+// src/organization-profile.ts
+import type { OrganizationProfileFactory } from "emdash-better-auth";
+
+const profile: OrganizationProfileFactory = async ({ db, storage, email, baseURL }) => ({
+  organizationConfig: {}, // Add Better Auth organization options here.
+  roleLabels: { owner: "Owner" },
+});
+export default profile;
+```
+
+The factory runs at request time with the site's runtime context. Keep secrets in the runtime environment rather than in the module. Without a profile, organization invitation behavior is unchanged.
 
 A tab lands in the dashboard sidebar automatically: its `view` id decides the group (Account vs Workspace), and the
 component renders inside the same shell (sidebar, top bar, auth context) as the built-in pages. The tab's own route is

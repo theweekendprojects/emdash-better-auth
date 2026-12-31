@@ -18,7 +18,11 @@ import { flagValue, resolveSettings } from "../src/settings.js";
 	equal(r.teamsEnabled, false);
 	equal(r.apiKeyEnabled, false);
 	equal(r.passkeyEnabled, false);
+	equal(r.accountMenuOnSitePages, false);
 }
+
+equal(resolveSettings({ accountMenuOnSitePages: true }, {}).accountMenuOnSitePages, true);
+equal(resolveSettings({ accountMenuOnSitePages: "1" }, {}).accountMenuOnSitePages, true);
 
 // 1b. apiKeyEnabled / passkeyEnabled turn on from saved booleans and coerce
 //     the string shape EmDash form persistence produces.

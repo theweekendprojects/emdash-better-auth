@@ -33,6 +33,17 @@ export function betterAuthServerExtension(module: string): Plugin {
 	};
 }
 
+/** Include a site's organization profile factory in the server bundle. */
+export function betterAuthOrganizationProfile(module: string): Plugin {
+	const target = /^\.{0,2}\//.test(module) ? resolve(process.cwd(), module) : module;
+	return {
+		name: "emdash-better-auth:organization-profile",
+		config: () => ({
+			resolve: { alias: [{ find: /^emdash-better-auth\/organization-profile$/, replacement: target }] },
+		}),
+	};
+}
+
 export function betterAuthUi(options: BetterAuthUiOptions): Plugin {
 	const target = /^\.{0,2}\//.test(options.plugins) ? resolve(process.cwd(), options.plugins) : options.plugins;
 	return {

@@ -56,6 +56,11 @@ export type {
 	BetterAuthServerExtensionFactory,
 } from "./server-extension.js";
 export { setUserPremium } from "./premium-flag.js";
+export type {
+	OrganizationProfileContext,
+	OrganizationProfileFactory,
+	OrganizationProfileResult,
+} from "./organization-profile.js";
 
 /** Provider id — also the storage namespace (`auth:better-auth`). */
 export const PROVIDER_ID = "better-auth";
