@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Operator UI only in EmDash admin** (`operatorAdminInEmdashAdmin` setting, off by
+  default). When enabled, public `/admin` and `/audit-log` return 404, the public
+  account dashboard hides Administration, and staff use
+  `/_emdash/better-auth/users` and `/_emdash/better-auth/audit-log` instead (same
+  gates: signed in, EmDash role ≥ 50, feature flags). Closes #50.
 - **Server extension API** — `betterAuthServerExtension(module)` for runtime Better Auth plugins and model routes, with build-time provider storage declarations; exports `setUserPremium()` for non-Stripe billing ([#22](https://github.com/theweekendprojects/emdash-better-auth/issues/22)).
 - **Account menu fragment** — Better Auth settings toggle (default off) registers a `page:fragments` control on public pages with a client-side `/api/auth/get-session` check ([#9](https://github.com/theweekendprojects/emdash-better-auth/issues/9)).
 - **`betterAuthOrganizationProfile(module)`** — register a per-site factory module that returns extra

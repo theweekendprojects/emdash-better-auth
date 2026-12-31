@@ -1,0 +1,60 @@
+---
+/**
+ * Better Auth audit log under EmDash (`/_emdash/better-auth/audit-log/*`).
+ */
+import { accountProps, ROLE_ADMIN } from "../../../account-props.ts";
+import { OPERATOR_AUDIT_LOG_VIEW } from "../../../operator-console.ts";
+import { auditLogEnabled, operatorAdminInEmdashAdmin } from "../../../providers.ts";
+import { requireUser } from "../../../route.ts";
+import AccountView from "../../../ui/AccountView.tsx";
+
+const { path } = Astro.params;
+const view = path && path !== "" ? path : "log";
+if (!(await operatorAdminInEmdashAdmin())) {
+	return new Response("Not found", { status: 404 });
+}
+if (!(await auditLogEnabled())) {
+	return new Response("Not found", { status: 404 });
+}
+if (view !== "log") {
+	return new Response("Not found", { status: 404 });
+}
+const gate = await requireUser(Astro);
+if (gate) return gate;
+const user = Astro.locals.user!;
+if ((user.role ?? 0) < ROLE_ADMIN) {
+	return new Response("Forbidden", { status: 403 });
+}
+const { accent, props } = await accountProps(user.role);
+import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+---
+<!doctype html>
+<html lang="en" class="antialiased" style={`--emdash-accent: ${accent}`}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="preload" as="font" type="font/woff2" href={interFont} crossorigin />
+		<title>Audit log</title>
+		<script is:inline>
+			(() => {
+				try {
+					const stored = localStorage.getItem("theme") || "system";
+					const dark =
+						stored === "dark" ||
+						(stored === "system" &&
+							window.matchMedia("(prefers-color-scheme: dark)").matches);
+					document.documentElement.classList.toggle("dark", dark);
+				} catch {}
+			})();
+		</script>
+	</head>
+	<body class="min-h-svh flex flex-col">
+		<AccountView
+			{...props}
+			section="audit"
+			path={view}
+			redirectTo={OPERATOR_AUDIT_LOG_VIEW}
+			client:load
+		/>
+	</body>
+</html>

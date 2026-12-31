@@ -209,6 +209,7 @@ Feature toggles (all **off** by default except email verification):
 | Block disposable email | off | Reject ~9.9k known throwaway domains (Mailinator, Guerrilla Mail, …) with a clear "use a permanent email" message. A per-site **allowlist** (comma/newline domains) overrides it, e.g. for privacy relays. |
 | Require accepting terms at sign-up | off | A required "I agree to the terms" checkbox on sign-up (links to a `termsUrl` / `privacyUrl`), enforced server-side. Stores proof — `termsAcceptedAt` + a `termsVersion` — on each account. |
 | Audit logging (+ retention) | off | `/audit-log` — auth events with IP, UA, severity. |
+| Operator UI only in EmDash admin | off | Public `/admin` and `/audit-log` 404; staff use `/_emdash/better-auth/users` and `/_emdash/better-auth/audit-log` (links from this settings page). Hides Administration on `/account`. |
 | Stripe billing | off | Subscription billing + a Billing tab per account. |
 | Let users delete their own account | off | A Delete account card on the profile page. Refused while the user still owns an organization. |
 | Sessions kept per user | 25 (`0` = unlimited) | Newest N sessions are kept per user, so the "where you are signed in" list stays complete. A number field, not a toggle. |
