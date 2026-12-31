@@ -6,7 +6,7 @@
  * so a Better-Auth account IS an EmDash user.
  */
 
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins";
@@ -29,6 +29,7 @@ import { createAuditLogStorage } from "./audit-log-storage.js";
 import Stripe from "stripe";
 import type { Kysely } from "kysely";
 import { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
+import type { AdapterModelRoute } from "./emdash-adapter.js";
 import {
 	PLAN_DEFINITIONS,
 	toStripePlans,
@@ -41,6 +42,7 @@ import { mergeAdditionalData } from "./additional-data.js";
 import type { GenericOAuthProviderConfig } from "./settings.js";
 import { sessionsToDelete } from "./session-cap.js";
 import { isDisposableEmail, normalizeEmail, parseAllowlist } from "./email-hygiene.js";
+import { buildOrganizationPluginOptions } from "./organization-options.js";
 
 /**
  * EmDash email pipeline interface, loosely typed to avoid importing emdash internals.
@@ -85,6 +87,9 @@ export type SocialProviderId =
  * Email OTP is a deliberate follow-up.
  */
 export type TwoFactorMethod = "totp";
+
+type OrganizationPluginOptions = NonNullable<Parameters<typeof organization>[0]>;
+
 
 export interface BetterAuthOptions {
 	/**
@@ -179,6 +184,18 @@ export interface BetterAuthOptions {
 	 * and the active-team session field.
 	 */
 	teamsEnabled?: boolean;
+	/** Extra Better Auth server plugins loaded from the runtime extension module. */
+	serverExtensionPlugins?: readonly BetterAuthPlugin[];
+	/** Extra model→storage routes for those plugins (see server-extension.ts). */
+	serverExtensionModelRoutes?: readonly AdapterModelRoute[];
+	/**
+	 * Extra options merged into Better Auth's `organization()` plugin when
+	 * `orgEnabled` (custom roles, hooks, team defaults). Usually supplied by
+	 * the organization profile module registered with `betterAuthOrganizationProfile()`.
+	 */
+	organizationPluginConfig?: Record<string, unknown>;
+	/** Whether an organization profile is configured for this site. */
+	organizationProfileRegistered?: boolean;
 	/**
 	 * Whether the OIDC / OAuth 2.1 provider is enabled. Default false. When
 	 * true, the `jwt()` and `oauthProvider()` plugins are registered, turning
@@ -521,7 +538,7 @@ export function createBetterAuth(
 		// specify its own. We also set it for general app identification.
 		appName: issuer,
 		// Our adapter routes user -> users table, others -> plugin storage.
-		database: emdashAdapter(db as unknown as Kysely<{ users: never }>, storage),
+		database: emdashAdapter(db as unknown as Kysely<{ users: never }>, storage, options.serverExtensionModelRoutes),
 		// Username is always required (no toggle): a mix of users with and
 		// without a handle would make bylines/comments/public identity
 		// inconsistent. The Better Auth `username` plugin makes the field
@@ -893,7 +910,7 @@ export function createBetterAuth(
 			// the client plugin's teams flag. All models persist to plugin
 			// storage via the adapter (no migration).
 			...(options.orgEnabled
-				? [organization(options.teamsEnabled ? { teams: { enabled: true } } : {})]
+				? [organization(buildOrganizationPluginOptions(options, emailPipeline) as OrganizationPluginOptions)]
 				: []),
 			// OIDC / OAuth 2.1 provider. Registers `jwt()` (JWKS + verifiable JWT
 			// access tokens; also exposes /api/auth/jwks) and `oauthProvider()`,
@@ -1070,6 +1087,7 @@ export function createBetterAuth(
 			// (always shipped); operators can turn it off. The captcha endpoints
 			// list above includes /sign-in/username only matters while this is on.
 			...((options.usernameEnabled ?? true) ? [username()] : []),
+			...(options.serverExtensionPlugins ?? []),
 		],
 		advanced: {
 			// Cloudflare sends the client address in cf-connecting-ip; the default (x-forwarded-for)

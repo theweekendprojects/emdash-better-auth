@@ -28,7 +28,16 @@
 
 import type { AuthProviderDescriptor, PluginDescriptor, PluginStorageConfig } from "emdash";
 
+import {
+	mergeAuthProviderStorage,
+	type BetterAuthServerExtension,
+} from "./server-extension.js";
 import { SETTINGS_ADMIN_PAGE_PATH, SETTINGS_PLUGIN_ID } from "./settings.js";
+
+export type BetterAuthProviderOptions = {
+	/** Extra storage collections declared when the site is built. */
+	serverExtension?: Pick<BetterAuthServerExtension, "storageCollections">;
+};
 
 export { createBetterAuth, type BetterAuthOptions, ROLE_SUBSCRIBER } from "./auth.js";
 export { emdashAdapter, type BetterAuthStorage } from "./emdash-adapter.js";
@@ -40,6 +49,18 @@ export {
 	type ResolvedAuthSettings,
 } from "./settings.js";
 export type { TwoFactorMethod } from "./auth.js";
+export type {
+	BetterAuthModelRoute,
+	BetterAuthServerExtension,
+	BetterAuthServerExtensionContext,
+	BetterAuthServerExtensionFactory,
+} from "./server-extension.js";
+export { setUserPremium } from "./premium-flag.js";
+export type {
+	OrganizationProfileContext,
+	OrganizationProfileFactory,
+	OrganizationProfileResult,
+} from "./organization-profile.js";
 
 /** Provider id — also the storage namespace (`auth:better-auth`). */
 export const PROVIDER_ID = "better-auth";
@@ -216,7 +237,7 @@ export const BETTER_AUTH_STORAGE_CONFIG = {
  *   - declares the plugin storage collections it uses;
  *   - contributes a login button to the admin login page via `adminEntry`.
  */
-export function betterAuthProvider(): AuthProviderDescriptor {
+export function betterAuthProvider(options?: BetterAuthProviderOptions): AuthProviderDescriptor {
 	return {
 		id: PROVIDER_ID,
 		label: "Better Auth",
@@ -319,7 +340,10 @@ export function betterAuthProvider(): AuthProviderDescriptor {
 				entrypoint: `${PACKAGE_NAME}/pages/operator-console/audit-log/index`,
 			},
 		],
-		storage: BETTER_AUTH_STORAGE_CONFIG,
+		storage: mergeAuthProviderStorage(
+			BETTER_AUTH_STORAGE_CONFIG,
+			options?.serverExtension?.storageCollections,
+		),
 	};
 }
 
