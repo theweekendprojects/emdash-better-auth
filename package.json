@@ -205,7 +205,7 @@
     "@fontsource-variable/inter": "5.3.0",
     "@gravity-ui/icons": "^2.20.0",
     "@heroui/react": "^3.2.9",
-    "@heroui/styles": "^3.2.4",
+    "@heroui/styles": "^3.2.9",
     "@internationalized/date": "^3.12.2",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.101.2",
