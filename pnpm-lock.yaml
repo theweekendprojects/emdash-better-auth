@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@better-auth-ui/heroui':
         specifier: ~1.7.34
-        version: 1.7.34(d1ae4a752201b28409ce5a8881bba2d8)
+        version: 1.7.34(bb009fbe4cc9cb51964c336b7dd8b98d)
       '@better-auth-ui/react':
         specifier: ~1.7.34
         version: 1.7.34(dcdf9207ee210239f14fa558cb419870)
@@ -39,8 +39,8 @@ importers:
         specifier: ^3.2.9
         version: 3.2.9(@internationalized/date@3.12.4)(react-aria-components@1.23.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-aria@3.54.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)
       '@heroui/styles':
-        specifier: ^3.2.4
-        version: 3.2.6(tailwind-merge@3.7.3)(tailwindcss@4.3.3)
+        specifier: ^3.2.9
+        version: 3.2.9(tailwindcss@4.3.3)
       '@internationalized/date':
         specifier: ^3.12.2
         version: 3.12.4
@@ -929,11 +929,6 @@ packages:
       react-aria: ^3.54.0
       react-aria-components: ^1.23.0
       react-dom: '>=19.0.0'
-      tailwindcss: '>=4.0.0'
-
-  '@heroui/styles@3.2.6':
-    resolution: {integrity: sha512-feKZUphVe5+QCXnUe8kpqT5T+pPeMI3LaQcSztx08PGVTkhz0dU0C6crKvA1G4HHIPFXXon68VeL8lPjvGHsWg==}
-    peerDependencies:
       tailwindcss: '>=4.0.0'
 
   '@heroui/styles@3.2.9':
@@ -2163,6 +2158,9 @@ packages:
 
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
+  '@ungap/structured-clone@1.4.1':
+    resolution: {integrity: sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==}
 
   '@ungap/structured-clone@1.4.1':
     resolution: {integrity: sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==}
@@ -3775,18 +3773,6 @@ packages:
   tailwind-merge@3.7.3:
     resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
-  tailwind-variants@3.3.1:
-    resolution: {integrity: sha512-4pAvwUtM4HKBiRZftncAbpn6V9Hhwoa5Fl7O2u5zbp7Z5Cvu+/o/6+176WY3WCEES209543quG8zFIcXCsc5Jw==}
-    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
-    peerDependencies:
-      tailwind-merge: '>=3.0.0'
-      tailwindcss: '*'
-    peerDependenciesMeta:
-      tailwind-merge:
-        optional: true
-      tailwindcss:
-        optional: true
-
   tailwind-variants@4.1.0:
     resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
     engines: {node: '>=16.9.x', pnpm: '>=7.x'}
@@ -4386,13 +4372,13 @@ snapshots:
       '@better-auth/passkey': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@types/react@19.3.0)(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@better-auth/stripe': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(better-auth@1.7.32(@types/react@19.3.0)(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(better-call@1.4.6(zod@4.6.7))(stripe@22.6.2(@types/node@22.20.5))
 
-  '@better-auth-ui/heroui@1.7.34(d1ae4a752201b28409ce5a8881bba2d8)':
+  '@better-auth-ui/heroui@1.7.34(bb009fbe4cc9cb51964c336b7dd8b98d)':
     dependencies:
       '@better-auth-ui/core': 1.7.34(0bab95ee1a10c91aec5825fe6c194d5e)
       '@better-auth-ui/react': 1.7.34(dcdf9207ee210239f14fa558cb419870)
       '@gravity-ui/icons': 2.22.0(react@19.3.0)
       '@heroui/react': 3.2.9(@internationalized/date@3.12.4)(react-aria-components@1.23.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-aria@3.54.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)
-      '@heroui/styles': 3.2.6(tailwind-merge@3.7.3)(tailwindcss@4.3.3)
+      '@heroui/styles': 3.2.9(tailwindcss@4.3.3)
       '@internationalized/date': 3.12.4
       '@tanstack/react-form': 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@tanstack/react-pacer': 0.22.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -5006,14 +4992,6 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
       tailwind-variants: 4.1.0
       tailwindcss: 4.3.3
-
-  '@heroui/styles@3.2.6(tailwind-merge@3.7.3)(tailwindcss@4.3.3)':
-    dependencies:
-      tailwind-variants: 3.3.1(tailwind-merge@3.7.3)(tailwindcss@4.3.3)
-      tailwindcss: 4.3.3
-      tw-animate-css: 1.4.0
-    transitivePeerDependencies:
-      - tailwind-merge
 
   '@heroui/styles@3.2.9(tailwindcss@4.3.3)':
     dependencies:
@@ -6178,6 +6156,8 @@ snapshots:
     dependencies:
       '@types/node': 22.20.5
     optional: true
+
+  '@ungap/structured-clone@1.4.1': {}
 
   '@ungap/structured-clone@1.4.1': {}
 
@@ -7912,11 +7892,6 @@ snapshots:
   tabbable@6.5.3: {}
 
   tailwind-merge@3.7.3: {}
-
-  tailwind-variants@3.3.1(tailwind-merge@3.7.3)(tailwindcss@4.3.3):
-    optionalDependencies:
-      tailwind-merge: 3.7.3
-      tailwindcss: 4.3.3
 
   tailwind-variants@4.1.0: {}
 
